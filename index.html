@@ -599,14 +599,16 @@
         .project-chip { min-height: 36px; padding: 0.4rem 0.8rem; font-size: 0.875rem; }
         .app-game-btn { margin-top: 1.6rem; }
         .subpage { padding: 5rem 1.25rem calc(3rem + var(--safe-bottom)); }
-        #community { padding-top: 4.9rem; padding-right: 2.9rem; padding-bottom: calc(1.25rem + var(--safe-bottom)); }
-        .community-headline { font-size: 1.65rem; }
-        #community .desc { margin-top: 0.7rem; font-size: 0.98rem; line-height: 1.5; }
-        .link-rows { margin-top: 1.1rem; }
-        .link-row { min-height: 46px; padding: 0.62rem 0.15rem; gap: 1rem; }
+        /* Community tujuh baris: dipadatkan supaya tetap muat satu
+           layar HP tanpa scroll di dalam page. */
+        #community { padding-top: 4.75rem; padding-right: 2.9rem; padding-bottom: calc(1rem + var(--safe-bottom)); }
+        .community-headline { font-size: 1.55rem; }
+        #community .desc { margin-top: 0.6rem; font-size: 0.95rem; line-height: 1.45; }
+        .link-rows { margin-top: 0.95rem; }
+        .link-row { min-height: 44px; padding: 0.5rem 0.15rem; gap: 1rem; }
         .link-row .name { font-size: 1rem; }
         .link-row .sub { font-size: 0.78rem; }
-        footer { margin-top: 1rem; }
+        footer { margin-top: 0.85rem; font-size: 0.82rem; }
       }
       /* Layar pendek: Description dipadatkan lagi supaya tetap muat
          satu page dan swipe tidak tertahan scroll di dalam page. */
@@ -636,11 +638,12 @@
         #projects .desc { margin-top: 0.8rem; }
         .projects-list { margin-top: 1rem; padding-top: 1rem; }
         .app-game-btn { margin-top: 1.25rem; min-height: 48px; }
-        #community { padding-top: 4.9rem; padding-bottom: calc(1.25rem + var(--safe-bottom)); }
-        .community-headline { font-size: 1.6rem; }
-        .link-rows { margin-top: 1rem; }
-        .link-row { min-height: 44px; padding: 0.55rem 0.15rem; }
-        footer { margin-top: 1rem; }
+        #community { padding-top: 4.75rem; padding-bottom: calc(1rem + var(--safe-bottom)); }
+        .community-headline { font-size: 1.5rem; }
+        #community .desc { margin-top: 0.6rem; }
+        .link-rows { margin-top: 0.85rem; }
+        .link-row { min-height: 42px; padding: 0.48rem 0.15rem; }
+        footer { margin-top: 0.8rem; }
       }
       @media (max-height: 560px) {
         .topbar { padding-top: 0.6rem; padding-bottom: 0.6rem; }
@@ -655,9 +658,11 @@
         .about-stack { margin-top: 0.75rem; }
         .lang-chip { min-height: 28px; }
         .projects-headline { font-size: 1.4rem; }
-        .community-headline { font-size: 1.4rem; }
-        #community .desc { font-size: 0.92rem; }
-        .link-row { min-height: 40px; padding: 0.45rem 0.15rem; }
+        .community-headline { font-size: 1.3rem; line-height: 1.15; }
+        #community .desc { margin-top: 0.45rem; font-size: 0.88rem; line-height: 1.4; }
+        .link-rows { margin-top: 0.7rem; }
+        .link-row { min-height: 38px; padding: 0.38rem 0.15rem; }
+        footer { margin-top: 0.65rem; }
         h1 { font-size: clamp(2.1rem, 9vw, 2.8rem); }
         .home-btn { min-height: 46px; }
         .home-actions-row .home-btn { min-height: 42px; }
@@ -815,6 +820,10 @@
               <span class="name">Discord</span>
               <span class="sub">@zevmercer<svg class="row-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 18 18 6M9 6h9v9"/></svg></span>
             </a>
+            <a class="link-row" href="https://sociabuzz.com/zevmercer/donate" target="_blank" rel="noopener">
+              <span class="name" data-i18n="supportName">Dukungan</span>
+              <span class="sub">SociaBuzz<svg class="row-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 18 18 6M9 6h9v9"/></svg></span>
+            </a>
           </div>
           <footer><p>&copy; 2026 Zev Mercer</p></footer>
         </div>
@@ -841,7 +850,8 @@
           projectsDesc: "<strong>Play Forge</strong>, <strong>Quarta</strong>, dan <strong>Graph Notes</strong> dirancang, diuji, dan dirawat dalam satu alur kerja yang sama.",
           back: "Kembali",
           communityHeadline: "Satu nama, <strong>@zevmercer</strong>, di mana pun.",
-          communityDesc: "Semua akun saya memakai username yang sama, dan website ini pusatnya. Kode saya tinggal di GitHub."
+          communityDesc: "Semua akun saya memakai username yang sama, dan website ini pusatnya. Kode saya tinggal di GitHub.",
+          supportName: "Dukungan"
         },
         en: {
           skip: "Skip to content",
@@ -856,7 +866,8 @@
           projectsDesc: "<strong>Play Forge</strong>, <strong>Quarta</strong>, and <strong>Graph Notes</strong> are designed, tested, and maintained in one shared workflow.",
           back: "Back",
           communityHeadline: "One name, <strong>@zevmercer</strong>, everywhere.",
-          communityDesc: "Every account of mine uses the same username, and this website is the center. My code lives on GitHub."
+          communityDesc: "Every account of mine uses the same username, and this website is the center. My code lives on GitHub.",
+          supportName: "Support"
         }
       };
 
