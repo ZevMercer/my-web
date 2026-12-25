@@ -6,11 +6,21 @@
 .wrap{max-width:760px;margin:0 auto;padding:0 22px 56px}
 .top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:14px;margin:0 -22px 24px;padding:14px 22px;background:rgba(20,21,24,.55);backdrop-filter:blur(16px) saturate(1.2);-webkit-backdrop-filter:blur(16px) saturate(1.2);border-bottom:1px solid rgba(255,255,255,.07);transition:transform .35s cubic-bezier(.22,1,.36,1),opacity .3s ease}
 .top.hide{transform:translateY(-110%);opacity:0;pointer-events:none}
-.top h1{font-size:22px;margin:0;flex:1;letter-spacing:-.01em}
-.toolbar{display:flex;align-items:center;gap:2px;background:rgba(27,29,33,.55);border:1px solid rgba(255,255,255,.14);border-radius:999px;padding:3px;backdrop-filter:blur(16px) saturate(1.2);-webkit-backdrop-filter:blur(16px) saturate(1.2)}
+.top h1{font-size:22px;margin:0;flex:1;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;transition:opacity .25s ease,flex .45s cubic-bezier(.22,1,.36,1),margin .45s ease}
+.top.searching h1{opacity:0;flex:0 0 0;margin:0}
+.toolbar{display:flex;align-items:center;gap:2px;flex:0 1 auto;transition:flex .45s cubic-bezier(.22,1,.36,1);background:rgba(27,29,33,.55);border:1px solid rgba(255,255,255,.14);border-radius:999px;padding:3px;backdrop-filter:blur(16px) saturate(1.2);-webkit-backdrop-filter:blur(16px) saturate(1.2)}
 .btn{border:0;background:transparent;color:#eceef0;border-radius:999px;min-width:52px;height:38px;padding:0 16px;font:inherit;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;transition:transform .15s ease,background .15s ease}
 .btn:active{transform:scale(.92);background:rgba(255,255,255,.08)}
 .btn svg{width:21px;height:21px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.top.searching .toolbar{flex:1 1 auto}
+.expand{display:flex;align-items:center;flex:0 1 0;min-width:0;overflow:hidden;opacity:0;transition:flex .45s cubic-bezier(.22,1,.36,1),opacity .3s ease}
+.top.searching .expand{flex:1 1 auto;opacity:1}
+.expand input{flex:1;min-width:0;height:38px;border:0;background:transparent;color:#eceef0;padding:0 6px;font:inherit;font-size:16px;outline:none}
+.expand input::placeholder{color:#9aa0a9}
+#searchBtn svg{transition:transform .5s cubic-bezier(.22,1,.36,1)}
+.top.searching #searchBtn svg{transform:rotate(-360deg)}
+#closeBtn{display:none}
+.top.searching #closeBtn{display:inline-flex}
 .search{display:none;margin-bottom:20px;background:rgba(27,29,33,.55);border:1px solid rgba(255,255,255,.12);border-radius:26px;padding:12px;backdrop-filter:blur(16px) saturate(1.2);-webkit-backdrop-filter:blur(16px) saturate(1.2);transition:transform .35s cubic-bezier(.22,1,.36,1),opacity .3s ease}
 .search.hide{transform:translateY(-14px);opacity:0;pointer-events:none}
 .search.open{display:block}
@@ -32,10 +42,12 @@
 <div class="top"><h1>Projects</h1>
 <div class="toolbar">
 <button class="btn" id="searchBtn" aria-label="Search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg></button>
+<div class="expand"><input id="searchInput" type="search" placeholder="Cari karya…" autocomplete="off">
+<button class="btn" id="closeBtn" aria-label="Tutup search"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
 <button class="btn" id="langBtn">ID</button>
 <a class="btn" href="../" aria-label="Home"><svg viewBox="0 0 24 24"><path d="M4 11.5 12 4l8 7.5"/><path d="M6.5 10v9h11v-9"/></svg></a>
 </div></div>
-<div class="search" id="searchBox"><input id="searchInput" type="search" placeholder="Cari karya…" autocomplete="off">
+<div class="search" id="searchBox">
 <div class="tabs" id="tabs">
 <button class="tab active" data-filter="all">Semua</button>
 <button class="tab" data-filter="app">App</button>
@@ -68,8 +80,12 @@ document.getElementById('tabs').addEventListener('click',function(e){
  if(!e.target.dataset.filter)return;filter=e.target.dataset.filter;
  [].forEach.call(this.children,function(t){t.classList.toggle('active',t===e.target)});apply();});
 var box=document.getElementById('searchBox'),input=document.getElementById('searchInput');
+var topEl=document.querySelector('.top');
+function setSearch(open){topEl.classList.toggle('searching',open);box.classList.toggle('open',open);
+ if(open)setTimeout(function(){input.focus()},320);else{input.value='';query='';apply();}}
 document.getElementById('searchBtn').addEventListener('click',function(){
- box.classList.toggle('open');if(box.classList.contains('open'))input.focus();else{input.value='';query='';apply();}});
+ setSearch(!topEl.classList.contains('searching'));});
+document.getElementById('closeBtn').addEventListener('click',function(){setSearch(false);});
 input.addEventListener('input',function(){query=input.value.trim().toLowerCase();apply();});
 document.getElementById('langBtn').addEventListener('click',function(){
  lang=lang==='id'?'en':'id';this.textContent=lang.toUpperCase();
