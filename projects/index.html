@@ -20,6 +20,8 @@
 #searchBtn svg{transition:transform .5s cubic-bezier(.22,1,.36,1)}
 .top.searching #searchBtn svg{transform:rotate(-360deg)}
 #closeBtn{display:none}
+#langBtn,.toolbar a.btn{transition:opacity .25s ease,max-width .4s cubic-bezier(.22,1,.36,1),padding .4s ease,min-width .4s ease;max-width:80px;overflow:hidden}
+.top.searching #langBtn,.top.searching .toolbar a.btn{opacity:0;max-width:0;min-width:0;padding:0;pointer-events:none}
 .top.searching #closeBtn{display:inline-flex}
 .search{display:none;margin-bottom:20px;background:rgba(27,29,33,.55);border:1px solid rgba(255,255,255,.12);border-radius:26px;padding:12px;backdrop-filter:blur(16px) saturate(1.2);-webkit-backdrop-filter:blur(16px) saturate(1.2);transition:transform .35s cubic-bezier(.22,1,.36,1),opacity .3s ease}
 .search.hide{transform:translateY(-14px);opacity:0;pointer-events:none}
