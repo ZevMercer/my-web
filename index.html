@@ -22,7 +22,14 @@
         "name": "Zev Mercer",
         "url": "https://zevmercer.my.id/",
         "jobTitle": "Game and App Developer",
-        "sameAs": ["https://github.com/ZevMercer"]
+        "sameAs": [
+          "https://github.com/ZevMercer",
+          "https://www.tiktok.com/@zevmercer",
+          "https://www.youtube.com/@zevmercer",
+          "https://x.com/zevmercer",
+          "https://www.facebook.com/zevmercer",
+          "https://discord.com/users/1230187095021060159"
+        ]
       }
     </script>
     <style>
@@ -495,9 +502,8 @@
       }
 
       /* ---------- Community: satu username di semua platform ----------
-         GitHub satu satunya baris yang bisa diklik. Platform lain
-         tampil sebagai label @zevmercer tanpa link, tanpa panah,
-         jadi tidak terasa seperti tombol mati. Ringkas satu layar. */
+         Semua baris bisa diklik, membuka profil di tab baru,
+         dengan ikon panah dan efek klik yang sama. Ringkas satu layar. */
       #community {
         padding-top: 6.1rem;
         padding-right: clamp(1.25rem, 4vw, 3rem);
@@ -534,7 +540,6 @@
         transition: transform 0.08s ease-out, background-color 0.08s ease-out;
       }
       a.link-row:active .name { color: #ffffff; text-shadow: 0 0 20px rgba(255, 255, 255, 0.75); }
-      .link-row.static .name { color: var(--muted); font-weight: 650; }
       footer { margin-top: 1.5rem; color: var(--faint); font-size: 0.875rem; }
       footer p { margin: 0; }
 
@@ -786,15 +791,30 @@
             pusatnya. Kode saya tinggal di GitHub.
           </p>
           <div class="link-rows">
-            <a class="link-row" href="https://github.com/ZevMercer" rel="noopener">
+            <a class="link-row" href="https://github.com/ZevMercer" target="_blank" rel="noopener">
               <span class="name">GitHub</span>
               <span class="sub">github.com/ZevMercer<svg class="row-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 18 18 6M9 6h9v9"/></svg></span>
             </a>
-            <div class="link-row static"><span class="name">TikTok</span><span class="sub">@zevmercer</span></div>
-            <div class="link-row static"><span class="name">YouTube</span><span class="sub">@zevmercer</span></div>
-            <div class="link-row static"><span class="name">X</span><span class="sub">@zevmercer</span></div>
-            <div class="link-row static"><span class="name">Facebook</span><span class="sub">@zevmercer</span></div>
-            <div class="link-row static"><span class="name">Discord</span><span class="sub">@zevmercer</span></div>
+            <a class="link-row" href="https://www.tiktok.com/@zevmercer" target="_blank" rel="noopener">
+              <span class="name">TikTok</span>
+              <span class="sub">@zevmercer<svg class="row-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 18 18 6M9 6h9v9"/></svg></span>
+            </a>
+            <a class="link-row" href="https://www.youtube.com/@zevmercer" target="_blank" rel="noopener">
+              <span class="name">YouTube</span>
+              <span class="sub">@zevmercer<svg class="row-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 18 18 6M9 6h9v9"/></svg></span>
+            </a>
+            <a class="link-row" href="https://x.com/zevmercer" target="_blank" rel="noopener">
+              <span class="name">X</span>
+              <span class="sub">@zevmercer<svg class="row-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 18 18 6M9 6h9v9"/></svg></span>
+            </a>
+            <a class="link-row" href="https://www.facebook.com/zevmercer" target="_blank" rel="noopener">
+              <span class="name">Facebook</span>
+              <span class="sub">@zevmercer<svg class="row-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 18 18 6M9 6h9v9"/></svg></span>
+            </a>
+            <a class="link-row" href="https://discord.com/users/1230187095021060159" target="_blank" rel="noopener">
+              <span class="name">Discord</span>
+              <span class="sub">@zevmercer<svg class="row-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 18 18 6M9 6h9v9"/></svg></span>
+            </a>
           </div>
           <footer><p>&copy; 2026 Zev Mercer</p></footer>
         </div>
