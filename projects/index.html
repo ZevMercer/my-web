@@ -12,7 +12,8 @@
 .btn{border:0;background:transparent;color:#eceef0;border-radius:999px;min-width:52px;height:38px;padding:0 16px;font:inherit;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;transition:transform .15s ease,background .15s ease}
 .btn:active{transform:scale(.92);background:rgba(255,255,255,.08)}
 .btn svg{width:21px;height:21px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.top.searching .toolbar{flex:1 1 0;min-width:0;max-width:100%}
+.top.searching{gap:0}
+.top.searching .toolbar{flex:1 1 0;min-width:0;width:100%;max-width:100%}
 .expand{display:flex;align-items:center;flex:0 1 0;min-width:0;overflow:hidden;opacity:0;transition:flex .45s cubic-bezier(.22,1,.36,1),opacity .3s ease}
 .top.searching .expand{flex:1 1 auto;opacity:1}
 .expand input{flex:1;min-width:0;height:38px;border:0;background:transparent;color:#eceef0;padding:0 6px;font:inherit;font-size:16px;outline:none}
@@ -23,7 +24,7 @@
 #langBtn,.toolbar a.btn{transition:opacity .25s ease,max-width .4s cubic-bezier(.22,1,.36,1),padding .4s ease,min-width .4s ease;max-width:80px;overflow:hidden}
 .top.searching #langBtn,.top.searching .toolbar a.btn{opacity:0;max-width:0;min-width:0;padding:0;pointer-events:none}
 .top.searching #closeBtn{display:inline-flex}
-.search{max-width:100%;display:none;margin-bottom:20px;background:rgba(27,29,33,.55);border:1px solid rgba(255,255,255,.12);border-radius:26px;padding:12px;backdrop-filter:blur(16px) saturate(1.2);-webkit-backdrop-filter:blur(16px) saturate(1.2);transition:transform .35s cubic-bezier(.22,1,.36,1),opacity .3s ease}
+.search{width:100%;max-width:100%;display:none;margin-bottom:20px;background:rgba(27,29,33,.55);border:1px solid rgba(255,255,255,.12);border-radius:26px;padding:12px;backdrop-filter:blur(16px) saturate(1.2);-webkit-backdrop-filter:blur(16px) saturate(1.2);transition:transform .35s cubic-bezier(.22,1,.36,1),opacity .3s ease}
 .search.hide{transform:translateY(-14px);opacity:0;pointer-events:none}
 .search.open{display:block}
 .search input{width:100%;height:42px;border-radius:999px;border:1px solid rgba(255,255,255,.14);background:#141518;color:#eceef0;padding:0 20px;font:inherit;font-size:16px;outline:none;margin-bottom:12px}
