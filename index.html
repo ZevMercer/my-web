@@ -42,7 +42,9 @@
         setelah roda hilang dots muncul dan dot aktif lebih panjang.
         Page Projects memakai hook satu pengembang berkolaborasi
         dengan AI Agent, label nama project, dan tombol View yang
-        membuka page khusus App & Game terpisah, masih kosong.
+        berupa link ke projects/, daftar App & Game. Detail tiap
+        project nanti di projects/nama. Tanpa sidebar, toolbar
+        hanya judul page dan tombol ID.
         Home mengikuti referensi Nara: foto Zev tajam jadi layer gambar
         penuh sampai tepi atas, memudar ke latar di sisi kiri dan bawah,
         nama, deskripsi singkat, lalu tombol Explore Projects, Description,
@@ -456,6 +458,7 @@
         padding: 0.8rem 1.45rem; border-radius: 999px;
         background: var(--text); color: #17181b;
         font-size: 1.0625rem; font-weight: 700; letter-spacing: -0.01em;
+        text-decoration: none;
         position: relative; overflow: hidden; isolation: isolate;
         transition: color 0.15s ease, background-color 0.15s ease,
           box-shadow 0.3s ease, filter 0.2s ease, transform 0.32s cubic-bezier(0.34, 1.8, 0.64, 1);
@@ -475,30 +478,6 @@
       }
       .app-game-btn .btn-ripple {
         background: radial-gradient(circle, rgba(20, 21, 24, 0.16) 0, rgba(255, 255, 255, 0.35) 55%, transparent 72%);
-      }
-
-      /* ---------- Page khusus App & Game, masih kosong ---------- */
-      .subpage {
-        position: fixed; inset: 0; height: 100dvh; z-index: 35;
-        background-color: var(--bg);
-        background-image: radial-gradient(rgba(255, 255, 255, 0.045) 1px, transparent 1.4px);
-        background-size: 28px 28px;
-        padding: 5.5rem clamp(1.25rem, 4vw, 3rem) calc(3.5rem + var(--safe-bottom)) clamp(1.25rem, 9vw, 9rem);
-        will-change: transform, opacity;
-      }
-      .subpage[hidden] { display: none; }
-      .back-btn {
-        min-height: 44px; padding: 0 0.25rem;
-        color: var(--muted); font-size: 1rem; font-weight: 600;
-        position: relative; overflow: hidden; border-radius: 10px;
-        transform-origin: left center;
-        transition: color 0.15s ease, text-shadow 0.25s ease, transform 0.32s cubic-bezier(0.34, 1.8, 0.64, 1);
-      }
-      .back-btn:hover { color: #ffffff; }
-      .back-btn:active {
-        color: #ffffff; transform: scale(0.94);
-        text-shadow: 0 0 18px rgba(255, 255, 255, 0.85);
-        transition: transform 0.08s ease-out, text-shadow 0.1s ease-out, color 0.08s ease-out;
       }
 
       /* ---------- Community: satu username di semua platform ----------
@@ -598,7 +577,6 @@
         .projects-list { margin-top: 1.25rem; padding-top: 1.25rem; }
         .project-chip { min-height: 36px; padding: 0.4rem 0.8rem; font-size: 0.875rem; }
         .app-game-btn { margin-top: 1.6rem; }
-        .subpage { padding: 5rem 1.25rem calc(3rem + var(--safe-bottom)); }
         /* Community tujuh baris: dipadatkan supaya tetap muat satu
            layar HP tanpa scroll di dalam page. */
         #community { padding-top: 4.75rem; padding-right: 2.9rem; padding-bottom: calc(1rem + var(--safe-bottom)); }
@@ -779,10 +757,10 @@
             <li class="project-chip">Quarta</li>
             <li class="project-chip">Graph Notes</li>
           </ul>
-          <button class="app-game-btn" type="button" id="appGameBtn" aria-label="View App &amp; Game">
+          <a class="app-game-btn" href="projects/" aria-label="View App &amp; Game">
             <span>View</span>
             <svg class="view-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15M13 5l7 7-7 7"/></svg>
-          </button>
+          </a>
         </div>
       </section>
 
@@ -830,10 +808,6 @@
       </section>
     </main>
 
-    <section class="subpage" id="appGamePage" aria-label="App &amp; Game" hidden>
-      <button class="back-btn" type="button" id="backBtn" data-i18n="back">Kembali</button>
-    </section>
-
     <script>
       var lang = "id";
       var STR = {
@@ -848,7 +822,6 @@
           aboutGame: "Game 2D dan tools-nya, mudah dipelajari, seru dimainkan.",
           projectsHeadline: "Dibuat dan dikelola oleh <strong>1 pengembang</strong>, berkolaborasi dengan <strong>AI Agent</strong>.",
           projectsDesc: "<strong>Play Forge</strong>, <strong>Quarta</strong>, dan <strong>Graph Notes</strong> dirancang, diuji, dan dirawat dalam satu alur kerja yang sama.",
-          back: "Kembali",
           communityHeadline: "Satu nama, <strong>@zevmercer</strong>, di mana pun.",
           communityDesc: "Semua akun saya memakai username yang sama, dan website ini pusatnya. Kode saya tinggal di GitHub.",
           supportName: "Dukungan"
@@ -864,7 +837,6 @@
           aboutGame: "2D games and their tools, easy to learn and fun to play.",
           projectsHeadline: "Built and maintained by <strong>1 developer</strong>, in collaboration with <strong>AI Agents</strong>.",
           projectsDesc: "<strong>Play Forge</strong>, <strong>Quarta</strong>, and <strong>Graph Notes</strong> are designed, tested, and maintained in one shared workflow.",
-          back: "Back",
           communityHeadline: "One name, <strong>@zevmercer</strong>, everywhere.",
           communityDesc: "Every account of mine uses the same username, and this website is the center. My code lives on GitHub.",
           supportName: "Support"
@@ -907,7 +879,6 @@
       var hashId = (window.location.hash || "").slice(1);
       sections.forEach(function (section, i) {
         if (section.id === hashId) startIdx = i;
-        if (hashId === "app-game" && section.id === "projects") startIdx = i;
       });
 
       var p = startIdx;
@@ -1082,72 +1053,6 @@
         });
       });
 
-      /* --- Page khusus App & Game: terpisah penuh, masih kosong --- */
-      var subpage = document.getElementById("appGamePage");
-      var appGameBtn = document.getElementById("appGameBtn");
-      var backBtn = document.getElementById("backBtn");
-      var subpageOpen = false;
-
-      function openSubpage(instant) {
-        if (subpageOpen) return;
-        subpageOpen = true;
-        window.clearTimeout(idleTimer);
-        showWheel = false;
-        subpage.hidden = false;
-        main.inert = true;
-        wheelNav.inert = true;
-        try {
-          window.history.replaceState(null, "", "#app-game");
-        } catch (err) { /* iframe sandbox tertentu menolak, abaikan */ }
-        if (instant) {
-          titleToken++;
-          pageTitle.textContent = "App & Game";
-        } else {
-          swapTitle("App & Game", 1);
-          if (!reduced.matches && subpage.animate) {
-            subpage.getAnimations().forEach(function (a) { a.cancel(); });
-            subpage.animate(
-              [
-                { opacity: 0, transform: "translateY(24px)" },
-                { opacity: 1, transform: "translateY(0)" }
-              ],
-              { duration: 420, easing: "cubic-bezier(0.22, 1, 0.36, 1)" }
-            );
-          }
-        }
-        backBtn.focus({ preventScroll: true });
-      }
-
-      function closeSubpage() {
-        if (!subpageOpen) return;
-        subpageOpen = false;
-        main.inert = false;
-        wheelNav.inert = false;
-        swapTitle(TITLES[titleIdx], -1);
-        updateHash(titleIdx);
-        wakeWheel();
-        scheduleIdle(IDLE_MS);
-        if (reduced.matches || !subpage.animate) {
-          subpage.hidden = true;
-        } else {
-          var out = subpage.animate(
-            [
-              { opacity: 1, transform: "translateY(0)" },
-              { opacity: 0, transform: "translateY(16px)" }
-            ],
-            { duration: 260, easing: "ease-in", fill: "forwards" }
-          );
-          out.onfinish = function () { if (!subpageOpen) subpage.hidden = true; };
-        }
-        appGameBtn.focus({ preventScroll: true });
-      }
-
-      appGameBtn.addEventListener("click", function () {
-        if (suppressClick) return;
-        openSubpage(false);
-      });
-      backBtn.addEventListener("click", closeSubpage);
-
       document.querySelector(".skip").addEventListener("click", function (e) {
         e.preventDefault();
         sections[nearestIdx(p)].focus({ preventScroll: true });
@@ -1169,11 +1074,6 @@
 
       window.addEventListener("hashchange", function () {
         var id = (window.location.hash || "").slice(1);
-        if (id === "app-game") {
-          openSubpage(false);
-          return;
-        }
-        if (subpageOpen) closeSubpage();
         sections.forEach(function (section, i) {
           if (section.id === id && i !== nearestIdx(p)) goToIndex(i);
         });
@@ -1203,13 +1103,13 @@
       }
       document.addEventListener("pointerdown", function (e) {
         if (e.pointerType === "mouse" && e.button > 0) return;
-        var btn = e.target.closest(".lang, .home-btn, .app-game-btn, .back-btn, a.link-row");
+        var btn = e.target.closest(".lang, .home-btn, .app-game-btn, a.link-row");
         if (btn) pressEffect(btn, e.clientX, e.clientY);
       });
       document.addEventListener("click", function (e) {
         /* Klik dari keyboard tidak punya titik sentuh, cahaya dari tengah. */
         if (e.detail !== 0) return;
-        var btn = e.target.closest(".lang, .home-btn, .app-game-btn, .back-btn, a.link-row");
+        var btn = e.target.closest(".lang, .home-btn, .app-game-btn, a.link-row");
         if (!btn) return;
         var rect = btn.getBoundingClientRect();
         pressEffect(btn, rect.left + rect.width / 2, rect.top + rect.height / 2);
@@ -1365,7 +1265,6 @@
       /* --- Scroll mouse dan keyboard --- */
       var wheelAcc = 0, wheelAccTimer = null, lastStepT = 0;
       window.addEventListener("wheel", function (e) {
-        if (subpageOpen) return;
         e.preventDefault();
         wakeWheel();
         scheduleIdle(IDLE_MS);
@@ -1382,10 +1281,6 @@
       }, { passive: false });
 
       window.addEventListener("keydown", function (e) {
-        if (subpageOpen) {
-          if (e.key === "Escape") closeSubpage();
-          return;
-        }
         if (e.key === "ArrowDown" || e.key === "ArrowRight" || e.key === "PageDown") {
           e.preventDefault();
           step(1);
@@ -1437,13 +1332,13 @@
            Dots hanya mulai muncul setelah roda benar benar hilang, dan
            hilang jauh lebih cepat begitu swipe atau putaran dimulai. */
         if (reduced.matches) {
-          wheelAmt = showWheel && !subpageOpen ? 1 : 0;
-          dotsAmt = !showWheel && !subpageOpen && !swiping && !draggingWheel ? 1 : 0;
+          wheelAmt = showWheel ? 1 : 0;
+          dotsAmt = !showWheel && !swiping && !draggingWheel ? 1 : 0;
         } else {
-          var wTarget = showWheel && !subpageOpen ? 1 : 0;
+          var wTarget = showWheel ? 1 : 0;
           wheelAmt += (wTarget - wheelAmt) * (1 - Math.exp(-dt / (showWheel ? 110 : 85)));
           if (Math.abs(wTarget - wheelAmt) < 0.01) wheelAmt = wTarget;
-          var dTarget = !showWheel && !subpageOpen && wheelAmt < 0.08 && !swiping && !draggingWheel ? 1 : 0;
+          var dTarget = !showWheel && wheelAmt < 0.08 && !swiping && !draggingWheel ? 1 : 0;
           dotsAmt += (dTarget - dotsAmt) * (1 - Math.exp(-dt / (dTarget ? 110 : 60)));
           if (Math.abs(dTarget - dotsAmt) < 0.01) dotsAmt = dTarget;
         }
@@ -1503,7 +1398,7 @@
           else item.removeAttribute("aria-current");
         });
 
-        if (!showWheel && !subpageOpen) createDots();
+        if (!showWheel) createDots();
         else if (dotsAmt < 0.02 && wheelAmt > 0.98) removeDots();
 
         dotsBox.style.opacity = dotsAmt.toFixed(3);
@@ -1524,8 +1419,7 @@
 
       updateA11y(startIdx);
       window.requestAnimationFrame(frame);
-      if (hashId === "app-game") openSubpage(true);
-      else scheduleIdle(900);
+      scheduleIdle(900);
 
       /* Animasi masuk saat page pertama dimuat. */
       if (!reduced.matches && sections[startIdx].animate) {
