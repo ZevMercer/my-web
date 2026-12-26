@@ -41,10 +41,11 @@
         Roda hide cepat saat tidak aktif, tanpa efek cahaya,
         setelah roda hilang dots muncul dan dot aktif lebih panjang.
         Page Projects memakai hook satu pengembang berkolaborasi
-        dengan AI Agent, label nama project, dan tombol View yang
-        berupa link ke projects/, daftar App & Game. Detail tiap
-        project nanti di projects/nama. Tanpa sidebar, toolbar
-        hanya judul page dan tombol ID.
+        dengan AI Agent, lalu tiga card karya dalam carousel
+        melingkar loop: geser kiri kanan memutar card, klik card
+        tengah membuka detail projects/nama, klik card samping
+        membawanya ke tengah. Swipe vertikal tetap memutar roda.
+        Tanpa sidebar, toolbar hanya judul page dan tombol ID.
         Home mengikuti referensi Nara: foto Zev tajam jadi layer gambar
         penuh sampai tepi atas, memudar ke latar di sisi kiri dan bawah,
         nama, deskripsi singkat, lalu tombol Explore Projects, Description,
@@ -139,6 +140,7 @@
         width: calc(var(--wheel-x) + 1.6rem);
         pointer-events: auto;
         touch-action: none;
+        perspective: 900px;
         cursor: grab;
         user-select: none; -webkit-user-select: none;
         -webkit-tap-highlight-color: transparent;
@@ -381,13 +383,13 @@
       /* Efek klik yang hidup: tombol mengecil saat ditekan, memantul
          membesar saat dilepas, cahaya putih menyebar dari titik sentuh,
          dan kilau menyapu permukaan tombol. Tanpa warna oranye. */
-      .lang::after, .home-btn::after, .app-game-btn::after {
+      .lang::after, .home-btn::after {
         content: ""; position: absolute; inset: 0; z-index: 1;
         background: linear-gradient(105deg, transparent 38%, rgba(255, 255, 255, 0.4) 50%, transparent 62%);
         transform: translateX(-130%);
         pointer-events: none;
       }
-      .lang.pressed::after, .home-btn.pressed::after, .app-game-btn.pressed::after {
+      .lang.pressed::after, .home-btn.pressed::after {
         animation: btn-sheen 0.55s ease-out;
       }
       @keyframes btn-sheen {
@@ -425,60 +427,75 @@
         text-wrap: balance;
       }
       .projects-headline strong { color: var(--text); font-weight: 800; }
-      #projects .desc { margin-top: 1rem; max-width: 34rem; font-size: 1.0625rem; line-height: 1.6; }
-      #projects .desc strong { color: var(--text); }
-      .projects-list {
-        display: flex; flex-wrap: wrap; gap: 0.5rem;
-        margin: 1.5rem 0 0; padding: 1.5rem 0 0; list-style: none;
-        border-top: 1px solid var(--line);
-      }
-      .project-chip {
-        display: inline-flex; align-items: center;
-        min-height: 38px; padding: 0.45rem 0.95rem;
-        border: 1px solid rgba(255, 255, 255, 0.14); border-radius: 999px;
-        background: rgba(255, 255, 255, 0.05);
-        color: var(--text);
-        font-size: 0.9375rem; font-weight: 650; letter-spacing: -0.01em; line-height: 1;
-        transition: transform 0.28s cubic-bezier(0.34, 1.8, 0.64, 1),
-          background-color 0.18s ease, border-color 0.18s ease;
-      }
-      .project-chip:hover {
-        transform: translateY(-2px) scale(1.04);
-        background: rgba(255, 255, 255, 0.1);
-        border-color: rgba(255, 255, 255, 0.26);
-      }
-      .project-chip:active { transform: scale(0.94); transition-duration: 0.08s; }
-      /* Tombol View pendek saja, karena ia mengarah ke page baru:
-         label plus ikon panah, lebar mengikuti isi, bukan selebar page. */
-      .app-game-btn {
+      /* Carousel card melingkar: card tengah penuh dan paling besar,
+         dua card lain mengintip di kiri kanan, lebih kecil dan redup.
+         Posisi tiap card dihitung JS dari satu angka putaran, jadi
+         loop-nya tanpa ujung seperti roda teks. */
+      .card-stage {
+        position: relative;
+        height: 17.5rem;
         margin-top: 1.9rem;
-        display: inline-flex; align-items: center; justify-content: center;
-        gap: 0.55rem;
-        width: auto; min-width: 9.75rem; min-height: 52px;
-        padding: 0.8rem 1.45rem; border-radius: 999px;
-        background: var(--text); color: #17181b;
-        font-size: 1.0625rem; font-weight: 700; letter-spacing: -0.01em;
-        text-decoration: none;
-        position: relative; overflow: hidden; isolation: isolate;
-        transition: color 0.15s ease, background-color 0.15s ease,
-          box-shadow 0.3s ease, filter 0.2s ease, transform 0.32s cubic-bezier(0.34, 1.8, 0.64, 1);
+        touch-action: none;
+        cursor: grab;
+        user-select: none; -webkit-user-select: none;
+        -webkit-tap-highlight-color: transparent;
       }
-      .app-game-btn .view-arrow {
-        flex: 0 0 auto; width: 20px; height: 20px;
-        transition: transform 0.28s cubic-bezier(0.34, 1.8, 0.64, 1);
+      .card-stage.dragging { cursor: grabbing; }
+      .proj-card {
+        position: absolute; top: 50%; left: 50%;
+        width: min(64%, 20rem);
+        min-height: 15rem;
+        display: flex; flex-direction: column;
+        padding: 1.35rem 1.4rem 1.25rem;
+        border: 1px solid rgba(255, 255, 255, 0.13); border-radius: 24px;
+        background: linear-gradient(160deg, rgba(255, 255, 255, 0.07), rgba(255, 255, 255, 0.025) 55%), #1b1d21;
+        box-shadow: 0 24px 50px rgba(0, 0, 0, 0.45);
+        color: var(--muted); text-decoration: none;
+        will-change: transform, opacity;
       }
-      .app-game-btn:hover .view-arrow { transform: translateX(3px); }
-      .app-game-btn:active .view-arrow { transform: translateX(5px); }
-      .app-game-btn:hover { background: #ffffff; box-shadow: 0 10px 34px rgba(255, 255, 255, 0.18); }
-      .app-game-btn:active {
-        background: #ffffff; filter: brightness(1.05);
-        transform: scale(0.962);
-        box-shadow: 0 6px 42px rgba(255, 255, 255, 0.5);
-        transition: transform 0.08s ease-out, box-shadow 0.1s ease-out, background-color 0.08s ease-out, filter 0.08s ease-out;
+      .proj-card .card-top {
+        display: flex; align-items: center; justify-content: space-between; gap: 1rem;
       }
-      .app-game-btn .btn-ripple {
-        background: radial-gradient(circle, rgba(20, 21, 24, 0.16) 0, rgba(255, 255, 255, 0.35) 55%, transparent 72%);
+      .proj-card .card-icon {
+        display: grid; place-items: center;
+        width: 46px; height: 46px;
+        border: 1px solid rgba(255, 255, 255, 0.14); border-radius: 14px;
+        background: rgba(255, 255, 255, 0.04); color: var(--text);
       }
+      .proj-card .card-icon svg { width: 23px; height: 23px; }
+      .proj-card .card-status {
+        display: inline-flex; align-items: center; gap: 0.45rem;
+        font-family: var(--mono); font-size: 0.72rem; letter-spacing: 0.06em;
+        text-transform: uppercase; color: var(--faint); white-space: nowrap;
+      }
+      .proj-card .card-status::before {
+        content: ""; width: 6px; height: 6px; border-radius: 50%;
+        background: rgba(236, 238, 240, 0.75);
+      }
+      .proj-card h3 {
+        margin: 1.05rem 0 0; color: var(--text);
+        font-size: 1.55rem; font-weight: 800; letter-spacing: -0.02em; line-height: 1.15;
+      }
+      .proj-card p { margin: 0.45rem 0 0; font-size: 0.98rem; line-height: 1.55; }
+      .proj-card .card-open {
+        margin-top: auto; padding-top: 1.1rem;
+        display: inline-flex; align-items: center; gap: 0.5rem;
+        color: var(--text); font-size: 0.92rem; font-weight: 700;
+        opacity: 0; transform: translateY(4px);
+        transition: opacity 0.3s ease, transform 0.3s ease;
+      }
+      .proj-card.is-center .card-open { opacity: 1; transform: none; }
+      .proj-card .card-open svg { width: 17px; height: 17px; }
+      .card-dots {
+        display: flex; justify-content: center; align-items: center; gap: 0.4rem;
+        margin-top: 0.4rem;
+      }
+      .card-dot {
+        width: 6px; height: 6px; padding: 0; border-radius: 999px;
+        background: rgba(236, 238, 240, 0.4);
+        transition: width 0.35s ease, background-color 0.35s ease;
+      }
+      .card-dot.active { width: 26px; background: #ffffff; }
 
       /* ---------- Community: satu username di semua platform ----------
          Semua baris bisa diklik, membuka profil di tab baru,
@@ -523,8 +540,8 @@
       footer p { margin: 0; }
 
       @media (hover: hover) {
-        .home-btn:hover, .app-game-btn:hover { transform: translateY(-1px) scale(1.006); }
-        .home-btn:active, .app-game-btn:active { transform: scale(0.962); }
+        .home-btn:hover { transform: translateY(-1px) scale(1.006); }
+        .home-btn:active { transform: scale(0.962); }
         .lang:hover { transform: scale(1.04); }
         .lang:active { transform: scale(0.93); }
       }
@@ -571,12 +588,12 @@
           font-size: 0.75rem;
         }
         .lang-chip .chip-dot { width: 6px; height: 6px; }
-        #projects { padding-top: 5.5rem; padding-right: 3.2rem; }
-        .projects-headline { font-size: 1.8rem; }
-        #projects .desc { font-size: 1rem; }
-        .projects-list { margin-top: 1.25rem; padding-top: 1.25rem; }
-        .project-chip { min-height: 36px; padding: 0.4rem 0.8rem; font-size: 0.875rem; }
-        .app-game-btn { margin-top: 1.6rem; }
+        #projects { padding-top: 5.2rem; padding-right: 3.2rem; padding-bottom: calc(1.25rem + var(--safe-bottom)); }
+        .projects-headline { font-size: 1.62rem; }
+        .card-stage { height: 16.5rem; margin-top: 1.5rem; }
+        .proj-card { width: 66%; min-height: 14.5rem; padding: 1.15rem 1.2rem 1.05rem; border-radius: 22px; }
+        .proj-card h3 { font-size: 1.35rem; margin-top: 0.9rem; }
+        .proj-card p { font-size: 0.92rem; }
         /* Community tujuh baris: dipadatkan supaya tetap muat satu
            layar HP tanpa scroll di dalam page. */
         #community { padding-top: 4.75rem; padding-right: 2.9rem; padding-bottom: calc(1rem + var(--safe-bottom)); }
@@ -612,10 +629,9 @@
           padding-top: 4.9rem;
           padding-bottom: calc(1.25rem + var(--safe-bottom));
         }
-        .projects-headline { font-size: 1.6rem; }
-        #projects .desc { margin-top: 0.8rem; }
-        .projects-list { margin-top: 1rem; padding-top: 1rem; }
-        .app-game-btn { margin-top: 1.25rem; min-height: 48px; }
+        .projects-headline { font-size: 1.45rem; }
+        .card-stage { height: 14.5rem; margin-top: 1.1rem; }
+        .proj-card { min-height: 12.75rem; }
         #community { padding-top: 4.75rem; padding-bottom: calc(1rem + var(--safe-bottom)); }
         .community-headline { font-size: 1.5rem; }
         #community .desc { margin-top: 0.6rem; }
@@ -635,7 +651,12 @@
         .about-card p { font-size: 0.86rem; line-height: 1.4; }
         .about-stack { margin-top: 0.75rem; }
         .lang-chip { min-height: 28px; }
-        .projects-headline { font-size: 1.4rem; }
+        .projects-headline { font-size: 1.3rem; }
+        .card-stage { height: 12.5rem; margin-top: 0.85rem; }
+        .proj-card { min-height: 11rem; padding: 0.95rem 1.05rem 0.9rem; }
+        .proj-card .card-icon { width: 38px; height: 38px; }
+        .proj-card h3 { font-size: 1.2rem; margin-top: 0.7rem; }
+        .proj-card p { font-size: 0.88rem; }
         .community-headline { font-size: 1.3rem; line-height: 1.15; }
         #community .desc { margin-top: 0.45rem; font-size: 0.88rem; line-height: 1.4; }
         .link-rows { margin-top: 0.7rem; }
@@ -747,20 +768,42 @@
             Dibuat dan dikelola oleh <strong>1 pengembang</strong>,
             berkolaborasi dengan <strong>AI Agent</strong>.
           </h2>
-          <p class="desc" data-i18n-html="projectsDesc">
-            <strong>Play Forge</strong>, <strong>Quarta</strong>, dan
-            <strong>Graph Notes</strong> dirancang, diuji, dan dirawat
-            dalam satu alur kerja yang sama.
-          </p>
-          <ul class="projects-list" aria-label="Play Forge, Quarta, Graph Notes">
-            <li class="project-chip">Play Forge</li>
-            <li class="project-chip">Quarta</li>
-            <li class="project-chip">Graph Notes</li>
-          </ul>
-          <a class="app-game-btn" href="projects/" aria-label="View App &amp; Game">
-            <span>View</span>
-            <svg class="view-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15M13 5l7 7-7 7"/></svg>
-          </a>
+          <div class="card-stage" id="cardStage" role="group" aria-label="Play Forge, Quarta, Graph Notes">
+            <a class="proj-card" href="projects/play-forge/" data-card="0">
+              <span class="card-top">
+                <span class="card-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M13.5 3.5 20.5 10.5l-2.6 2.6-7-7Z"/><path d="m12.2 8.2-7.7 7.7a2.1 2.1 0 1 0 3 3l7.7-7.7"/></svg>
+                </span>
+                <span class="card-status" data-i18n="pfStatus">Alpha</span>
+              </span>
+              <h3>Play Forge</h3>
+              <p data-i18n="pfDesc">Engine game 2D untuk Android, berbasis LÖVE2D, ringan dan mudah dipelajari.</p>
+              <span class="card-open"><span data-i18n="cardOpen">Lihat detail</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15M13 5l7 7-7 7"/></svg></span>
+            </a>
+            <a class="proj-card" href="projects/quarta/" data-card="1">
+              <span class="card-top">
+                <span class="card-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/></svg>
+                </span>
+                <span class="card-status" data-i18n="devStatus">Dikembangkan</span>
+              </span>
+              <h3>Quarta</h3>
+              <p data-i18n="quartaDesc">Aplikasi Android yang sedang saya kembangkan.</p>
+              <span class="card-open"><span data-i18n="cardOpen">Lihat detail</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15M13 5l7 7-7 7"/></svg></span>
+            </a>
+            <a class="proj-card" href="projects/graph-notes/" data-card="2">
+              <span class="card-top">
+                <span class="card-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="2.6"/><circle cx="18" cy="8" r="2.6"/><circle cx="10" cy="18" r="2.6"/><path d="m8.3 7.2 7.1.5M7.4 8.3l1.5 7M16.2 10.2l-4.3 5.4"/></svg>
+                </span>
+                <span class="card-status" data-i18n="devStatus">Dikembangkan</span>
+              </span>
+              <h3>Graph Notes</h3>
+              <p data-i18n="gnDesc">Catatan visual yang saling terhubung, sepenuhnya offline.</p>
+              <span class="card-open"><span data-i18n="cardOpen">Lihat detail</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15M13 5l7 7-7 7"/></svg></span>
+            </a>
+          </div>
+          <div class="card-dots" id="cardDots"></div>
         </div>
       </section>
 
@@ -821,7 +864,12 @@
           aboutGameTitle: "Menciptakan game",
           aboutGame: "Game 2D dan tools-nya, mudah dipelajari, seru dimainkan.",
           projectsHeadline: "Dibuat dan dikelola oleh <strong>1 pengembang</strong>, berkolaborasi dengan <strong>AI Agent</strong>.",
-          projectsDesc: "<strong>Play Forge</strong>, <strong>Quarta</strong>, dan <strong>Graph Notes</strong> dirancang, diuji, dan dirawat dalam satu alur kerja yang sama.",
+          pfStatus: "Alpha",
+          devStatus: "Dikembangkan",
+          pfDesc: "Engine game 2D untuk Android, berbasis LÖVE2D, ringan dan mudah dipelajari.",
+          quartaDesc: "Aplikasi Android yang sedang saya kembangkan.",
+          gnDesc: "Catatan visual yang saling terhubung, sepenuhnya offline.",
+          cardOpen: "Lihat detail",
           communityHeadline: "Satu nama, <strong>@zevmercer</strong>, di mana pun.",
           communityDesc: "Semua akun saya memakai username yang sama, dan website ini pusatnya. Kode saya tinggal di GitHub.",
           supportName: "Dukungan"
@@ -836,7 +884,12 @@
           aboutGameTitle: "Creating games",
           aboutGame: "2D games and their tools, easy to learn and fun to play.",
           projectsHeadline: "Built and maintained by <strong>1 developer</strong>, in collaboration with <strong>AI Agents</strong>.",
-          projectsDesc: "<strong>Play Forge</strong>, <strong>Quarta</strong>, and <strong>Graph Notes</strong> are designed, tested, and maintained in one shared workflow.",
+          pfStatus: "Alpha",
+          devStatus: "In development",
+          pfDesc: "A 2D game engine for Android, powered by LÖVE2D, lightweight and easy to learn.",
+          quartaDesc: "An Android app I am currently developing.",
+          gnDesc: "Visual notes that connect to each other, fully offline.",
+          cardOpen: "View details",
           communityHeadline: "One name, <strong>@zevmercer</strong>, everywhere.",
           communityDesc: "Every account of mine uses the same username, and this website is the center. My code lives on GitHub.",
           supportName: "Support"
@@ -1103,13 +1156,13 @@
       }
       document.addEventListener("pointerdown", function (e) {
         if (e.pointerType === "mouse" && e.button > 0) return;
-        var btn = e.target.closest(".lang, .home-btn, .app-game-btn, a.link-row");
+        var btn = e.target.closest(".lang, .home-btn, a.link-row");
         if (btn) pressEffect(btn, e.clientX, e.clientY);
       });
       document.addEventListener("click", function (e) {
         /* Klik dari keyboard tidak punya titik sentuh, cahaya dari tengah. */
         if (e.detail !== 0) return;
-        var btn = e.target.closest(".lang, .home-btn, .app-game-btn, a.link-row");
+        var btn = e.target.closest(".lang, .home-btn, a.link-row");
         if (!btn) return;
         var rect = btn.getBoundingClientRect();
         pressEffect(btn, rect.left + rect.width / 2, rect.top + rect.height / 2);
@@ -1201,6 +1254,167 @@
         if (!draggingWheel) scheduleIdle(IDLE_MS);
       });
 
+
+      /* --- Carousel card Projects: melingkar loop tanpa ujung ---
+         Posisi card dinyatakan satu angka cardPos, bilangan bulat
+         berarti satu card menetap di tengah. Geser horizontal di
+         area card hanya memutar card, swipe vertikal tetap memutar
+         roda teks: arah gerakan pertama yang menang mengunci sumbu,
+         jadi keduanya tidak pernah saling menangkap. */
+      var cardStage = document.getElementById("cardStage");
+      var projCards = Array.prototype.slice.call(document.querySelectorAll(".proj-card"));
+      var cardDotsBox = document.getElementById("cardDots");
+      var CARD_TOTAL = projCards.length;
+      var cardPos = 0;
+      var cardAnim = null;
+      var cardAxis = null;
+      var cardPointerId = null;
+      var cardStartX = 0, cardStartY = 0, cardLockPos = 0;
+      var cardVel = 0, lastCardX = 0, lastCardT = 0;
+
+      function wrapCardDelta(d) {
+        d = ((d % CARD_TOTAL) + CARD_TOTAL) % CARD_TOTAL;
+        if (d > CARD_TOTAL / 2) d -= CARD_TOTAL;
+        return d;
+      }
+      function easeOutBack(t) {
+        var k = 1.35;
+        return 1 + (k + 1) * Math.pow(t - 1, 3) + k * Math.pow(t - 1, 2);
+      }
+      function animateCard(to) {
+        if (reduced.matches || Math.abs(to - cardPos) < 0.001) {
+          cardPos = to;
+          cardAnim = null;
+          return;
+        }
+        cardAnim = { from: cardPos, to: to, start: performance.now(), dur: 560 };
+      }
+      function goCard(i) {
+        var base = cardAnim ? cardAnim.to : cardPos;
+        animateCard(base + wrapCardDelta(i - base));
+      }
+      function stepCard(dir) {
+        var base = cardAnim ? cardAnim.to : Math.round(cardPos);
+        animateCard(base + dir);
+      }
+
+      var cardDotBtns = projCards.map(function (card, i) {
+        var btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "card-dot";
+        btn.setAttribute("aria-label", card.querySelector("h3").textContent);
+        btn.addEventListener("click", function () {
+          if (suppressClick) return;
+          goCard(i);
+        });
+        cardDotsBox.appendChild(btn);
+        return btn;
+      });
+
+      projCards.forEach(function (card, i) {
+        card.addEventListener("click", function (e) {
+          if (suppressClick) return;
+          /* Card samping diklik: bawa ke tengah dulu. Card tengah
+             diklik: link detailnya yang jalan. */
+          if (Math.abs(wrapCardDelta(i - cardPos)) > 0.5) {
+            e.preventDefault();
+            goCard(i);
+          }
+        });
+      });
+
+      function cardDragPerCard() {
+        return Math.max(120, cardStage.clientWidth * 0.42);
+      }
+
+      cardStage.addEventListener("pointerdown", function (e) {
+        if (e.pointerType === "mouse" && e.button > 0) return;
+        cardPointerId = e.pointerId;
+        cardAxis = null;
+        cardStartX = e.clientX;
+        cardStartY = e.clientY;
+        cardVel = 0;
+        lastCardX = e.clientX;
+        lastCardT = performance.now();
+      });
+      window.addEventListener("pointermove", function (e) {
+        if (e.pointerId !== cardPointerId) return;
+        var dx = e.clientX - cardStartX;
+        var dy = e.clientY - cardStartY;
+        if (!cardAxis) {
+          if (Math.max(Math.abs(dx), Math.abs(dy)) <= 9) return;
+          cardAxis = Math.abs(dx) > Math.abs(dy) ? "x" : "y";
+          if (cardAxis === "x") {
+            cardAnim = null;
+            cardStartX = e.clientX;
+            cardLockPos = cardPos;
+            lastCardX = e.clientX;
+            lastCardT = performance.now();
+            cardStage.classList.add("dragging");
+          }
+          return;
+        }
+        if (cardAxis !== "x") return;
+        e.preventDefault();
+        var now = performance.now();
+        var dt = Math.max(now - lastCardT, 1);
+        var vel = ((lastCardX - e.clientX) / cardDragPerCard()) / dt;
+        cardVel = cardVel * 0.7 + vel * 0.3;
+        lastCardX = e.clientX;
+        lastCardT = now;
+        cardPos = cardLockPos - (e.clientX - cardStartX) / cardDragPerCard();
+      }, { passive: false });
+      function endCardDrag(e) {
+        if (e.pointerId !== cardPointerId) return;
+        cardPointerId = null;
+        cardStage.classList.remove("dragging");
+        if (cardAxis !== "x") {
+          cardAxis = null;
+          return;
+        }
+        cardAxis = null;
+        armSuppressClick();
+        var projected = cardPos + Math.max(-0.9, Math.min(0.9, cardVel * 160));
+        var target = Math.round(projected);
+        var delta = cardPos - cardLockPos;
+        if (delta > 0.16) target = Math.max(target, Math.round(cardLockPos) + 1);
+        else if (delta < -0.16) target = Math.min(target, Math.round(cardLockPos) - 1);
+        animateCard(target);
+      }
+      window.addEventListener("pointerup", endCardDrag);
+      window.addEventListener("pointercancel", endCardDrag);
+
+      function renderCards(now) {
+        if (cardAnim) {
+          var t = Math.min((now - cardAnim.start) / cardAnim.dur, 1);
+          cardPos = cardAnim.from + (cardAnim.to - cardAnim.from) * easeOutBack(t);
+          if (t >= 1) {
+            cardPos = cardAnim.to;
+            cardAnim = null;
+          }
+        }
+        var stageW = cardStage.clientWidth;
+        if (!stageW) return;
+        var offset = Math.min(stageW * 0.3, 205);
+        projCards.forEach(function (card, i) {
+          var d = wrapCardDelta(i - cardPos);
+          var ad = Math.min(Math.abs(d), 1);
+          card.style.transform =
+            "translate(-50%, -50%) translate(" + (d * offset).toFixed(1) + "px, " +
+            (ad * 10).toFixed(1) + "px) rotateY(" + (d * -18).toFixed(2) + "deg)" +
+            " scale(" + (1 - ad * 0.16).toFixed(3) + ")";
+          card.style.opacity = (1 - ad * 0.55).toFixed(3);
+          card.style.zIndex = String(10 - Math.round(ad * 10));
+          card.classList.toggle("is-center", Math.abs(d) < 0.5);
+        });
+        var nearestCard = ((Math.round(cardPos) % CARD_TOTAL) + CARD_TOTAL) % CARD_TOTAL;
+        cardDotBtns.forEach(function (btn, i) {
+          btn.classList.toggle("active", i === nearestCard);
+          if (i === nearestCard) btn.setAttribute("aria-current", "true");
+          else btn.removeAttribute("aria-current");
+        });
+      }
+
       /* --- Swipe page: dots hilang, roda tampil, page berganti --- */
       var pagePointerId = null;
       var swipeMoved = false;
@@ -1221,14 +1435,16 @@
         swipeVel = 0;
         lastSwipeY = e.clientY;
         lastSwipeT = performance.now();
-        wakeWheel();
+        if (!e.target.closest("#cardStage, #cardDots")) wakeWheel();
       });
       window.addEventListener("pointermove", function (e) {
         if (e.pointerId !== pagePointerId) return;
+        if (cardAxis === "x") return;
         if (!swipeMoved) {
           if (Math.abs(e.clientY - swipeStartY) <= 8) return;
           swipeMoved = true;
           swiping = true;
+          wakeWheel();
           anim = null;
           swipeStartY = e.clientY;
           swipeStartP = p;
@@ -1281,7 +1497,11 @@
       }, { passive: false });
 
       window.addEventListener("keydown", function (e) {
-        if (e.key === "ArrowDown" || e.key === "ArrowRight" || e.key === "PageDown") {
+        if ((e.key === "ArrowLeft" || e.key === "ArrowRight") &&
+            document.activeElement && cardStage.contains(document.activeElement)) {
+          e.preventDefault();
+          stepCard(e.key === "ArrowRight" ? 1 : -1);
+        } else if (e.key === "ArrowDown" || e.key === "ArrowRight" || e.key === "PageDown") {
           e.preventDefault();
           step(1);
         } else if (e.key === "ArrowUp" || e.key === "ArrowLeft" || e.key === "PageUp") {
@@ -1397,6 +1617,9 @@
           if (i === nearest && wheelAmt > 0.5) item.setAttribute("aria-current", "true");
           else item.removeAttribute("aria-current");
         });
+
+        renderCards(now);
+        wheelNav.style.pointerEvents = wheelAmt > 0.5 ? "auto" : "none";
 
         if (!showWheel) createDots();
         else if (dotsAmt < 0.02 && wheelAmt > 0.98) removeDots();
