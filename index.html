@@ -41,7 +41,8 @@
         Roda hide cepat saat tidak aktif, tanpa efek cahaya,
         setelah roda hilang dots muncul dan dot aktif lebih panjang.
         Page Projects memakai hook satu pengembang berkolaborasi
-        dengan AI Agent di atas, orbit nomor karya di tengah, lalu
+        dengan AI Agent di atas, background kolase panel layar
+        aplikasi miring per project di belakangnya, lalu
         tiga card persegi panjang dalam carousel melingkar loop
         menempel dekat bawah layar: geser kiri kanan memutar card,
         klik card tengah membuka detail projects/nama, klik card
@@ -417,15 +418,15 @@
          dan "AI Agent", deskripsi pendukung, label nama project,
          lalu tombol View. Ringkas, muat satu layar penuh. */
       #projects {
-        --card-h: 12rem;
+        --card-h: 12.5rem;
         padding-top: 6.1rem;
         padding-right: clamp(1.25rem, 4vw, 3rem);
         padding-bottom: calc(1.6rem + var(--safe-bottom));
       }
-      /* Hook menempel di atas, carousel menempel di bawah. Ruang di
-         tengahnya bukan sisa kosong: ada orbit dan nomor karya besar
-         yang ikut berputar mengikuti card di tengah. */
+      /* Hook menempel di atas, carousel menempel di bawah, kolase
+         background per project mengisi ruang di antaranya. */
       #projects .screen-inner {
+        position: relative; z-index: 1;
         display: flex; flex-direction: column;
         max-width: 42rem; margin: 0;
       }
@@ -435,112 +436,174 @@
         font-size: clamp(2rem, 4.6vw, 2.75rem);
         font-weight: 800; line-height: 1.18; letter-spacing: -0.025em;
         text-wrap: balance;
+        text-shadow: 0 1px 16px rgba(0, 0, 0, 0.6);
       }
       .projects-headline strong { color: var(--text); font-weight: 800; }
-      .projects-void {
-        flex: 1 1 auto; min-height: 0;
-        display: grid; place-items: center;
+      /* Hook menempel di atas, carousel menempel di bawah. Ruang di
+         tengahnya bukan sisa kosong: background per project berupa
+         kolase panel layar aplikasi yang disusun miring, redup dan
+         blur ringan di belakang hook dan card. Tiap card berganti,
+         background-nya crossfade dan bergeser parallax mengikuti
+         arah putaran, card tetap fokus utama. */
+      .projects-spacer { flex: 1 1 auto; min-height: 1rem; }
+      .proj-bg-wrap {
+        position: absolute; inset: 0; z-index: 0;
+        overflow: hidden; pointer-events: none;
       }
-      .orbit-wrap {
-        position: relative;
-        width: 100%; height: 100%; max-height: 18rem;
-      }
-      .orbit {
+      .proj-bg {
         position: absolute; inset: 0;
-        width: 100%; height: 100%;
-        overflow: visible;
-      }
-      .orbit ellipse {
-        fill: none;
-        stroke: rgba(255, 255, 255, 0.16); stroke-width: 1;
-        stroke-dasharray: 2 7; stroke-linecap: round;
-        animation: orbit-march 2.6s linear infinite;
-      }
-      @keyframes orbit-march {
-        to { stroke-dashoffset: -18; }
-      }
-      /* Tiga satelit orbit, satu per project. Yang aktif mendarat di
-         puncak elips, dua lainnya mengelilingi mengikuti putaran card,
-         ukurannya membesar dan mengecil seirama kedekatannya ke tengah. */
-      .orbit-sat {
-        position: absolute; left: 50%; top: 14.2%;
-        width: 9px; height: 9px; border-radius: 50%;
-        background: #ffffff;
-        transform: translate(-50%, -50%);
-        will-change: left, top, transform, opacity;
-      }
-      .card-ghost {
-        position: absolute; left: 57%; top: 50%;
-        text-align: center;
-        transform: translate(-50%, -50%);
-        will-change: transform, opacity;
-        user-select: none; -webkit-user-select: none;
-      }
-      /* Nomor karya: angka kondens tebal miring, tegas seperti nomor
-         punggung. Tiap digit duduk di slotnya sendiri, jadi saat card
-         berganti digit lama terdesak keluar ke atas dan digit baru
-         naik dari bawah lalu mendarat teremas, memantul, dan menetap. */
-      .ghost-num {
-        display: flex; align-items: flex-end; justify-content: center;
-        font-family: "Avenir Next Condensed", "Arial Narrow",
-          "HelveticaNeue-CondensedBold", "Roboto Condensed",
-          ui-sans-serif, system-ui, sans-serif;
-        font-size: clamp(4.6rem, 18dvh, 9.5rem);
-        font-weight: 900; font-style: italic; line-height: 0.9;
-        letter-spacing: -0.02em;
-      }
-      .ghost-slot {
-        position: relative; flex: 0 0 auto;
-        width: 0.54em; height: 0.94em;
-        overflow: hidden;
-      }
-      .ghost-digit {
-        position: absolute; inset: 0;
-        display: grid; place-items: center;
-        color: var(--text);
-        background: linear-gradient(180deg, #ffffff 18%, #c9ccd2 78%, #8f949e);
-        -webkit-background-clip: text; background-clip: text;
-        -webkit-text-fill-color: transparent;
-        transform-origin: 50% 100%;
+        opacity: 0; visibility: hidden;
         will-change: transform, opacity;
       }
-      /* Gema garis luar di belakang digit, offset seperti cetakan miring. */
-      .ghost-digit::before {
-        content: attr(data-d);
-        position: absolute; inset: 0;
-        display: grid; place-items: center;
-        color: transparent; -webkit-text-fill-color: transparent;
-        -webkit-text-stroke: 1px rgba(255, 255, 255, 0.28);
-        transform: translate(0.045em, 0.035em);
-        z-index: -1;
+      .proj-bg.is-pf { --tint: 122, 162, 214; }
+      .proj-bg.is-quarta { --tint: 168, 144, 222; }
+      .proj-bg.is-gn { --tint: 112, 198, 178; }
+      .bg-collage {
+        position: absolute; inset: -4%;
+        filter: blur(0.8px) brightness(1.06) saturate(1);
       }
-      .ghost-total {
-        flex: 0 0 auto; margin: 0 0 0.32em 0.55rem;
-        font-family: var(--mono); font-size: 0.85rem; font-style: normal;
-        font-weight: 600; letter-spacing: 0.14em;
-        color: var(--faint);
+      .bg-panel { position: absolute; will-change: transform, opacity; }
+      .bg-tilt { transform: rotate(var(--tilt, 0deg)); }
+      .bg-screen {
+        position: relative; overflow: hidden;
+        aspect-ratio: 9 / 15.5;
+        padding: 10% 9%;
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        border-radius: 16px;
+        background: linear-gradient(165deg, rgba(255, 255, 255, 0.13), rgba(255, 255, 255, 0.04) 55%), #262932;
+        box-shadow: 0 26px 54px rgba(0, 0, 0, 0.5);
+        animation: bg-float 7s ease-in-out var(--fd, 0s) infinite alternate;
       }
-      .ghost-rule {
-        display: block; width: 3.4rem; height: 2px;
-        margin: 0.5rem auto 0; border-radius: 999px;
+      .bg-panel.wide .bg-screen { aspect-ratio: 16 / 11; border-radius: 14px; }
+      @keyframes bg-float {
+        from { transform: translateY(-5px); }
+        to { transform: translateY(6px); }
+      }
+      .bp1 { left: 3%; top: 14%; width: clamp(108px, 17vw, 200px); --tilt: -7deg; --fd: -1s; z-index: 2; }
+      .bp2 { left: 31%; top: 4%; width: clamp(96px, 14vw, 168px); --tilt: 5deg; --fd: -3.2s; z-index: 1; }
+      .bp3 { right: 4%; top: 10%; width: clamp(170px, 26vw, 300px); --tilt: 7deg; --fd: -2s; z-index: 3; }
+      .bp4 { left: 13%; bottom: 19%; width: clamp(92px, 13vw, 156px); --tilt: 6deg; --fd: -4.5s; z-index: 1; }
+      .bp5 { right: 17%; bottom: 11%; width: clamp(100px, 15vw, 180px); --tilt: -6deg; --fd: -0.4s; z-index: 2; }
+      /* Mini UI di dalam panel, digambar CSS dan SVG sesuai karakter
+         tiap project: editor game, galeri media, graph catatan. */
+      .ui-top { display: flex; align-items: center; gap: 6px; margin-bottom: 12%; }
+      .ui-dot {
+        flex: 0 0 auto; width: 7px; height: 7px; border-radius: 50%;
+        background: rgba(255, 255, 255, 0.32);
+      }
+      .ui-dot.on { background: rgba(var(--tint), 0.95); }
+      .ui-bar { height: 7px; border-radius: 999px; background: rgba(255, 255, 255, 0.4); }
+      .ui-bar.dim { background: rgba(255, 255, 255, 0.2); }
+      .ui-bar.tint { background: rgba(var(--tint), 0.78); }
+      .ui-rows { display: grid; gap: 10px; }
+      .ui-row { display: flex; align-items: center; gap: 7px; }
+      .ui-row .ui-bar { flex: 1; }
+      .ui-row.indent { padding-left: 18%; }
+      .ui-thumb {
+        flex: 0 0 auto; width: 24%; aspect-ratio: 1; border-radius: 6px;
+        background: linear-gradient(140deg, rgba(var(--tint), 0.68), rgba(255, 255, 255, 0.14));
+      }
+      .ui-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+      .ui-grid.two { grid-template-columns: repeat(2, 1fr); }
+      .ui-tile {
+        aspect-ratio: 1; border-radius: 7px;
+        background: linear-gradient(145deg, rgba(255, 255, 255, 0.24), rgba(255, 255, 255, 0.08));
+      }
+      .ui-tile.tint { background: linear-gradient(145deg, rgba(var(--tint), 0.8), rgba(var(--tint), 0.3)); }
+      .ui-tile.dark { background: rgba(255, 255, 255, 0.1); }
+      .ui-canvas {
+        position: absolute; inset: 11% 7% 9%; overflow: hidden;
+        border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 10px;
+        background:
+          repeating-linear-gradient(to right, rgba(255, 255, 255, 0.07) 0 1px, transparent 1px 26px),
+          repeating-linear-gradient(to bottom, rgba(255, 255, 255, 0.07) 0 1px, transparent 1px 26px),
+          rgba(255, 255, 255, 0.03);
+      }
+      .ui-hero {
+        position: absolute; inset: 11% 7% 9%; overflow: hidden;
+        border-radius: 10px;
+        background: linear-gradient(150deg, rgba(var(--tint), 0.72), rgba(255, 255, 255, 0.12) 58%, rgba(0, 0, 0, 0.22));
+      }
+      .ui-shape { position: absolute; }
+      .ui-shape.sq {
+        width: 17%; aspect-ratio: 1; border-radius: 5px;
+        background: rgba(var(--tint), 0.75);
+      }
+      .ui-shape.circ {
+        width: 13%; aspect-ratio: 1; border-radius: 50%;
         background: rgba(255, 255, 255, 0.55);
-        transform-origin: center;
       }
-      .ghost-name {
-        display: block; margin-top: 0.6rem;
-        font-family: var(--mono); font-size: 0.72rem;
-        letter-spacing: 0.22em; text-transform: uppercase;
-        color: var(--faint); white-space: nowrap;
-        transform-origin: 50% 100%;
+      .ui-shape.tri {
+        width: 15%; aspect-ratio: 1;
+        background: rgba(255, 255, 255, 0.3);
+        clip-path: polygon(50% 0, 100% 100%, 0 100%);
+      }
+      .ui-shape.ground {
+        left: 0; right: 0; bottom: 0; height: 16%;
+        background: rgba(255, 255, 255, 0.12);
+        border-top: 1px solid rgba(255, 255, 255, 0.22);
+      }
+      .ui-play {
+        position: absolute; right: 7%; bottom: 9%;
+        display: grid; place-items: center;
+        width: 28px; height: 28px; border-radius: 50%;
+        background: rgba(var(--tint), 0.92);
+      }
+      .ui-play::after {
+        content: ""; margin-left: 3px;
+        border-left: 9px solid #141518;
+        border-top: 5.5px solid transparent;
+        border-bottom: 5.5px solid transparent;
+      }
+      .ui-lines { display: grid; gap: 9px; }
+      .ui-slider {
+        position: relative; height: 4px; border-radius: 999px;
+        background: rgba(255, 255, 255, 0.14);
+      }
+      .ui-slider::before {
+        content: ""; position: absolute; left: 0; top: 0; bottom: 0;
+        width: var(--v, 50%); border-radius: 999px;
+        background: rgba(var(--tint), 0.65);
+      }
+      .ui-slider::after {
+        content: ""; position: absolute; top: 50%; left: var(--v, 50%);
+        width: 11px; height: 11px; border-radius: 50%;
+        background: #eceef0; transform: translate(-50%, -50%);
+      }
+      .ui-pills { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12%; }
+      .ui-pill {
+        display: flex; align-items: center; height: 17px; padding: 0 9px;
+        border: 1px solid rgba(255, 255, 255, 0.2); border-radius: 999px;
+      }
+      .ui-pill .ui-bar { height: 5px; }
+      .ui-note {
+        padding: 9% 10%; margin-bottom: 9%;
+        border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 10px;
+        background: rgba(255, 255, 255, 0.04);
+      }
+      .bg-graph { position: absolute; inset: 9% 6%; width: 88%; height: 82%; display: block; }
+      .bg-graph line { stroke: rgba(255, 255, 255, 0.42); stroke-width: 1.4; }
+      .bg-graph circle { fill: #26282f; stroke: rgba(255, 255, 255, 0.42); stroke-width: 1.4; }
+      .bg-graph circle.on { fill: rgba(var(--tint), 0.88); stroke: none; }
+      /* Lapisan redup di atas kolase: hook, card, dan dots tetap
+         terbaca, kolase menyatu ke latar di tepi atas dan bawah. */
+      .proj-bg-shade {
+        position: absolute; inset: 0;
+        background:
+          linear-gradient(to bottom, rgba(20, 21, 24, 0.52), transparent 24%),
+          linear-gradient(to top, var(--bg) 0%, rgba(20, 21, 24, 0.4) 22%, transparent 47%),
+          radial-gradient(92% 72% at 16% 28%, rgba(20, 21, 24, 0.36), transparent 62%);
       }
       /* Carousel card melingkar: card persegi panjang lebar menempel
          dekat bawah layar, card tengah penuh dan paling besar, dua
          card lain mengintip di kiri kanan seperti kipas, lebih kecil
          dan redup. Posisi tiap card dihitung JS dari satu angka
          putaran, jadi loop-nya tanpa ujung seperti roda teks. */
+      /* Tinggi panggung memberi ruang untuk card samping yang turun
+         sedikit, jadi dots di bawahnya tidak pernah tertutup card. */
       .card-stage {
         position: relative; flex: 0 0 auto;
-        height: calc(var(--card-h) + 1rem);
+        height: calc(var(--card-h) + 1.75rem);
         touch-action: none;
         cursor: grab;
         user-select: none; -webkit-user-select: none;
@@ -553,7 +616,11 @@
         height: var(--card-h);
         display: grid;
         grid-template-columns: 3rem minmax(0, 1fr);
-        grid-template-rows: auto auto 1fr;
+        /* Baris tengah boleh menyusut, baris kaki selalu utuh di
+           dalam card: tombol Detail tidak kepotong dan tidak turun,
+           berapa pun panjang deskripsinya. Semua card lebar dan
+           tingginya persis sama. */
+        grid-template-rows: auto minmax(0, 1fr) auto;
         column-gap: 0.9rem;
         padding: 1.15rem 1.3rem 1.05rem;
         overflow: hidden; isolation: isolate;
@@ -593,11 +660,13 @@
       .proj-card .card-foot {
         grid-column: 1 / -1; align-self: end;
         display: flex; align-items: center; justify-content: flex-end;
+        flex-wrap: nowrap;
         gap: 0.55rem; margin-top: 0.8rem;
         padding-top: 0.8rem;
         border-top: 1px solid rgba(255, 255, 255, 0.09);
       }
       .proj-card .card-status {
+        flex: 0 0 auto;
         display: inline-flex; align-items: center; gap: 0.45rem;
         min-height: 34px; padding: 0 0.8rem;
         border: 1px solid rgba(255, 255, 255, 0.16); border-radius: 999px;
@@ -614,10 +683,13 @@
         font-size: 1.55rem; font-weight: 800; letter-spacing: -0.02em; line-height: 1.15;
       }
       .proj-card p {
-        grid-column: 1 / -1;
+        grid-column: 1 / -1; min-height: 0; overflow: hidden;
+        display: -webkit-box; -webkit-box-orient: vertical;
+        -webkit-line-clamp: 2; line-clamp: 2;
         margin: 0.7rem 0 0; font-size: 0.96rem; line-height: 1.55;
       }
       .proj-card .card-open {
+        flex: 0 0 auto;
         display: inline-flex; align-items: center; gap: 0.45rem;
         min-height: 34px; padding: 0 0.95rem;
         border-radius: 999px;
@@ -633,9 +705,10 @@
          dari jarak card-nya ke tengah, jadi pill putihnya mengalir
          berpindah dari dot ke dot, lalu memantul teremas saat mendarat. */
       .card-dots {
+        position: relative; z-index: 5;
         flex: 0 0 auto;
         display: flex; justify-content: center; align-items: center; gap: 0.1rem;
-        margin-top: 0.3rem;
+        margin-top: 0;
       }
       .card-dot {
         display: grid; place-items: center;
@@ -742,9 +815,9 @@
           font-size: 0.75rem;
         }
         .lang-chip .chip-dot { width: 6px; height: 6px; }
-        #projects { --card-h: 11.25rem; padding-top: 5.2rem; padding-right: 3.2rem; padding-bottom: calc(0.9rem + var(--safe-bottom)); }
+        #projects { --card-h: 12.5rem; padding-top: 5.2rem; padding-right: 3.2rem; padding-bottom: calc(0.9rem + var(--safe-bottom)); }
         .projects-headline { font-size: 1.62rem; }
-        .card-stage { height: calc(var(--card-h) + 0.75rem); }
+        .card-stage { height: calc(var(--card-h) + 1.5rem); }
         .proj-card {
           width: 86%;
           grid-template-columns: 2.6rem minmax(0, 1fr);
@@ -754,7 +827,17 @@
         .proj-card .card-icon { width: 40px; height: 40px; border-radius: 12px; }
         .proj-card .card-icon svg { width: 20px; height: 20px; }
         .proj-card h3 { font-size: 1.35rem; }
-        .proj-card p { margin-top: 0.55rem; font-size: 0.9rem; line-height: 1.5; }
+        .proj-card p {
+          margin-top: 0.55rem; font-size: 0.9rem; line-height: 1.5;
+          -webkit-line-clamp: 3; line-clamp: 3;
+        }
+        /* Kolase di HP: panel lebih rapat dan sebagian keluar tepi
+           layar, terpotong rapi oleh wrap-nya, bukan overflow page. */
+        .bp1 { left: -6%; top: 23%; width: 35vw; }
+        .bp2 { left: 45%; top: 6%; width: 30vw; }
+        .bp3 { right: -8%; top: 15%; width: clamp(180px, 56vw, 240px); }
+        .bp4 { left: 2%; bottom: 26%; width: 29vw; }
+        .bp5 { right: -3%; bottom: 24%; width: 32vw; }
         .proj-card .card-foot { gap: 0.45rem; margin-top: 0.6rem; padding-top: 0.65rem; }
         .proj-card .card-status { min-height: 31px; padding: 0 0.65rem; font-size: 0.6rem; }
         .proj-card .card-open { min-height: 31px; padding: 0 0.8rem; font-size: 0.82rem; }
@@ -790,7 +873,7 @@
         .about-icon { width: 40px; height: 40px; }
         .about-stack { margin-top: 0.9rem; }
         #projects {
-          --card-h: 10.5rem;
+          --card-h: 11.75rem;
           padding-top: 4.9rem;
           padding-bottom: calc(0.9rem + var(--safe-bottom));
         }
@@ -814,12 +897,15 @@
         .about-card p { font-size: 0.86rem; line-height: 1.4; }
         .about-stack { margin-top: 0.75rem; }
         .lang-chip { min-height: 28px; }
-        #projects { --card-h: 9.75rem; }
+        #projects { --card-h: 10.25rem; }
         .projects-headline { font-size: 1.3rem; }
         .proj-card { padding: 0.85rem 1rem 0.8rem; }
         .proj-card .card-icon { width: 36px; height: 36px; }
         .proj-card h3 { font-size: 1.2rem; }
-        .proj-card p { margin-top: 0.45rem; font-size: 0.86rem; line-height: 1.45; }
+        .proj-card p {
+          margin-top: 0.45rem; font-size: 0.86rem; line-height: 1.45;
+          -webkit-line-clamp: 2; line-clamp: 2;
+        }
         .proj-card .card-foot { margin-top: 0.45rem; padding-top: 0.5rem; }
         .community-headline { font-size: 1.3rem; line-height: 1.15; }
         #community .desc { margin-top: 0.45rem; font-size: 0.88rem; line-height: 1.4; }
@@ -927,28 +1013,20 @@
       </section>
 
       <section class="screen" id="projects" aria-label="Projects" tabindex="-1">
+        <!-- Background per project: kolase panel layar aplikasi
+             miring, crossfade dan parallax mengikuti card tengah. -->
+        <div class="proj-bg-wrap" aria-hidden="true">
+          <div class="proj-bg is-pf" data-bg="0" style="opacity:1;visibility:visible"><div class="bg-collage"><div class="bg-panel bp1"><div class="bg-tilt"><div class="bg-screen"><div class="ui-top"><span class="ui-dot on"></span><span class="ui-bar" style="width:42%"></span></div><div class="ui-rows"><div class="ui-row"><span class="ui-dot"></span><span class="ui-bar" style="width:72%"></span></div><div class="ui-row indent"><span class="ui-dot"></span><span class="ui-bar" style="width:58%"></span></div><div class="ui-row indent"><span class="ui-dot"></span><span class="ui-bar tint" style="width:64%"></span></div><div class="ui-row indent"><span class="ui-dot"></span><span class="ui-bar" style="width:50%"></span></div><div class="ui-row"><span class="ui-dot"></span><span class="ui-bar" style="width:68%"></span></div><div class="ui-row indent"><span class="ui-dot"></span><span class="ui-bar dim" style="width:56%"></span></div><div class="ui-row"><span class="ui-dot"></span><span class="ui-bar" style="width:62%"></span></div></div></div></div></div><div class="bg-panel bp2"><div class="bg-tilt"><div class="bg-screen"><div class="ui-top"><span class="ui-dot on"></span><span class="ui-bar" style="width:42%"></span></div><div class="ui-lines"><span class="ui-bar dim" style="width:48%"></span><div class="ui-slider" style="--v:64%"></div><span class="ui-bar dim" style="width:38%"></span><div class="ui-slider" style="--v:34%"></div><span class="ui-bar dim" style="width:54%"></span><div class="ui-slider" style="--v:82%"></div><span class="ui-bar dim" style="width:42%"></span><div class="ui-slider" style="--v:52%"></div></div></div></div></div><div class="bg-panel bp3 wide"><div class="bg-tilt"><div class="bg-screen"><div class="ui-canvas"><span class="ui-shape sq" style="left:14%;bottom:24%"></span><span class="ui-shape circ" style="left:44%;top:18%"></span><span class="ui-shape tri" style="right:24%;bottom:26%"></span><span class="ui-shape ground"></span><span class="ui-play"></span></div></div></div></div><div class="bg-panel bp4"><div class="bg-tilt"><div class="bg-screen"><svg class="bg-graph" viewBox="0 0 100 150" preserveAspectRatio="xMidYMid meet" focusable="false"><line x1="26" y1="26" x2="72" y2="44"/><line x1="26" y1="26" x2="34" y2="78"/><line x1="72" y1="44" x2="76" y2="104"/><line x1="34" y1="78" x2="76" y2="104"/><line x1="34" y1="78" x2="28" y2="128"/><line x1="76" y1="104" x2="28" y2="128"/><circle cx="26" cy="26" r="8" class="on"/><circle cx="72" cy="44" r="6"/><circle cx="34" cy="78" r="7"/><circle cx="76" cy="104" r="8" class="on"/><circle cx="28" cy="128" r="6"/></svg></div></div></div><div class="bg-panel bp5"><div class="bg-tilt"><div class="bg-screen"><div class="ui-top"><span class="ui-dot on"></span><span class="ui-bar" style="width:42%"></span></div><div class="ui-lines"><span class="ui-bar" style="width:78%"></span><span class="ui-bar dim" style="width:56%"></span><span class="ui-bar tint" style="width:88%"></span><span class="ui-bar dim" style="width:44%"></span><span class="ui-bar" style="width:70%"></span><span class="ui-bar dim" style="width:60%"></span><span class="ui-bar" style="width:82%"></span><span class="ui-bar dim" style="width:50%"></span></div></div></div></div></div></div>
+          <div class="proj-bg is-quarta" data-bg="1"><div class="bg-collage"><div class="bg-panel bp1"><div class="bg-tilt"><div class="bg-screen"><div class="ui-top"><span class="ui-dot on"></span><span class="ui-bar" style="width:42%"></span></div><div class="ui-grid"><span class="ui-tile tint"></span><span class="ui-tile"></span><span class="ui-tile dark"></span><span class="ui-tile"></span><span class="ui-tile dark"></span><span class="ui-tile tint"></span><span class="ui-tile dark"></span><span class="ui-tile"></span><span class="ui-tile"></span><span class="ui-tile tint"></span><span class="ui-tile dark"></span><span class="ui-tile"></span></div></div></div></div><div class="bg-panel bp2"><div class="bg-tilt"><div class="bg-screen"><div class="ui-top"><span class="ui-dot on"></span><span class="ui-bar" style="width:42%"></span></div><div class="ui-rows"><div class="ui-row"><span class="ui-thumb"></span><span class="ui-bar" style="width:58%"></span></div><div class="ui-row"><span class="ui-thumb"></span><span class="ui-bar dim" style="width:46%"></span></div><div class="ui-row"><span class="ui-thumb"></span><span class="ui-bar" style="width:64%"></span></div><div class="ui-row"><span class="ui-thumb"></span><span class="ui-bar dim" style="width:40%"></span></div></div></div></div></div><div class="bg-panel bp3 wide"><div class="bg-tilt"><div class="bg-screen"><div class="ui-hero"><span class="ui-play"></span><div class="ui-slider" style="--v:38%;position:absolute;left:7%;right:24%;bottom:13%"></div></div></div></div></div><div class="bg-panel bp4"><div class="bg-tilt"><div class="bg-screen"><div class="ui-grid two"><span class="ui-tile tint" style="aspect-ratio:3/4"></span><span class="ui-tile" style="aspect-ratio:3/4"></span><span class="ui-tile dark"></span><span class="ui-tile tint"></span><span class="ui-tile"></span><span class="ui-tile dark"></span></div></div></div></div><div class="bg-panel bp5"><div class="bg-tilt"><div class="bg-screen"><div class="ui-top"><span class="ui-dot on"></span><span class="ui-bar" style="width:42%"></span></div><div class="ui-hero" style="position:relative;inset:auto;aspect-ratio:16/10;margin-bottom:11%"><span class="ui-play"></span></div><div class="ui-lines"><span class="ui-bar tint" style="width:72%"></span><span class="ui-bar dim" style="width:48%"></span><span class="ui-bar" style="width:84%"></span><span class="ui-bar dim" style="width:56%"></span></div></div></div></div></div></div>
+          <div class="proj-bg is-gn" data-bg="2"><div class="bg-collage"><div class="bg-panel bp1"><div class="bg-tilt"><div class="bg-screen"><svg class="bg-graph" viewBox="0 0 100 150" preserveAspectRatio="xMidYMid meet" focusable="false"><line x1="50" y1="30" x2="20" y2="66"/><line x1="50" y1="30" x2="80" y2="62"/><line x1="50" y1="30" x2="38" y2="106"/><line x1="20" y1="66" x2="38" y2="106"/><line x1="80" y1="62" x2="74" y2="122"/><line x1="38" y1="106" x2="74" y2="122"/><line x1="38" y1="106" x2="16" y2="128"/><circle cx="50" cy="30" r="9" class="on"/><circle cx="20" cy="66" r="6"/><circle cx="80" cy="62" r="7"/><circle cx="38" cy="106" r="7" class="on"/><circle cx="74" cy="122" r="6"/><circle cx="16" cy="128" r="5"/></svg></div></div></div><div class="bg-panel bp2"><div class="bg-tilt"><div class="bg-screen"><div class="ui-top"><span class="ui-dot on"></span><span class="ui-bar" style="width:42%"></span></div><span class="ui-bar" style="display:block;width:66%;height:10px;margin-bottom:12%"></span><div class="ui-lines"><span class="ui-bar" style="width:92%"></span><span class="ui-bar dim" style="width:84%"></span><span class="ui-bar" style="width:64%"></span><span class="ui-bar dim" style="width:88%"></span><span class="ui-bar" style="width:52%"></span></div><div class="ui-pills"><span class="ui-pill"><span class="ui-bar" style="width:26px"></span></span><span class="ui-pill"><span class="ui-bar tint" style="width:34px"></span></span><span class="ui-pill"><span class="ui-bar" style="width:20px"></span></span></div></div></div></div><div class="bg-panel bp3 wide"><div class="bg-tilt"><div class="bg-screen"><svg class="bg-graph" viewBox="0 0 170 105" preserveAspectRatio="xMidYMid meet" focusable="false"><line x1="28" y1="52" x2="66" y2="24"/><line x1="28" y1="52" x2="88" y2="66"/><line x1="66" y1="24" x2="88" y2="66"/><line x1="66" y1="24" x2="126" y2="30"/><line x1="88" y1="66" x2="126" y2="30"/><line x1="88" y1="66" x2="142" y2="78"/><line x1="88" y1="66" x2="52" y2="88"/><line x1="126" y1="30" x2="142" y2="78"/><circle cx="28" cy="52" r="8" class="on"/><circle cx="66" cy="24" r="6"/><circle cx="88" cy="66" r="9" class="on"/><circle cx="126" cy="30" r="6"/><circle cx="142" cy="78" r="7"/><circle cx="52" cy="88" r="5"/></svg></div></div></div><div class="bg-panel bp4"><div class="bg-tilt"><div class="bg-screen"><div class="ui-note"><div class="ui-lines"><span class="ui-bar" style="width:70%"></span><span class="ui-bar dim" style="width:88%"></span></div></div><div class="ui-note"><div class="ui-lines"><span class="ui-bar tint" style="width:54%"></span><span class="ui-bar dim" style="width:76%"></span></div></div><div class="ui-note"><div class="ui-lines"><span class="ui-bar" style="width:82%"></span><span class="ui-bar dim" style="width:60%"></span></div></div></div></div></div><div class="bg-panel bp5"><div class="bg-tilt"><div class="bg-screen"><div class="ui-top"><span class="ui-dot on"></span><span class="ui-bar" style="width:42%"></span></div><div class="ui-rows"><div class="ui-row"><span class="ui-dot"></span><span class="ui-bar" style="width:66%"></span></div><div class="ui-row"><span class="ui-dot"></span><span class="ui-bar tint" style="width:52%"></span></div><div class="ui-row"><span class="ui-dot"></span><span class="ui-bar" style="width:74%"></span></div><div class="ui-row"><span class="ui-dot"></span><span class="ui-bar dim" style="width:48%"></span></div><div class="ui-row"><span class="ui-dot"></span><span class="ui-bar" style="width:60%"></span></div><div class="ui-row"><span class="ui-dot"></span><span class="ui-bar" style="width:56%"></span></div></div></div></div></div></div></div>
+          <div class="proj-bg-shade"></div>
+        </div>
         <div class="screen-inner">
           <h2 class="projects-headline" data-i18n-html="projectsHeadline">
             Dibuat dan dikelola oleh <strong>1 pengembang</strong>,
             berkolaborasi dengan <strong>AI Agent</strong>.
           </h2>
-          <div class="projects-void" aria-hidden="true">
-            <div class="orbit-wrap">
-              <svg class="orbit" viewBox="0 0 600 190" preserveAspectRatio="none" focusable="false">
-                <ellipse cx="300" cy="95" rx="272" ry="68" vector-effect="non-scaling-stroke" />
-              </svg>
-              <span class="orbit-sat"></span>
-              <span class="orbit-sat"></span>
-              <span class="orbit-sat"></span>
-              <div class="card-ghost" id="cardGhostBox">
-                <span class="ghost-num" id="cardGhostNum">
-                  <span class="ghost-slot"><span class="ghost-digit" data-d="0">0</span></span><span class="ghost-slot"><span class="ghost-digit" data-d="1">1</span></span><span class="ghost-total">/03</span>
-                </span>
-                <span class="ghost-rule" id="cardGhostRule"></span>
-                <span class="ghost-name" id="cardGhostName">Play Forge</span>
-              </div>
-            </div>
-          </div>
+          <div class="projects-spacer" aria-hidden="true"></div>
           <div class="card-stage" id="cardStage" role="group" aria-label="Play Forge, Quarta, Graph Notes">
             <a class="proj-card" href="projects/play-forge/" data-card="0">
               <span class="card-top">
@@ -1038,6 +1116,14 @@
       </section>
     </main>
 
+    <!-- GSAP untuk settle card dan masuknya panel background, Motion
+         untuk squash dots dan pop tombol Detail. Keduanya async dan
+         selalu dicek sebelum dipakai: CDN gagal, halaman tetap jalan
+         penuh dengan animasi bawaan. Lenis tidak dipasang di sini
+         karena page ini tidak punya scroll asli, putarannya model
+         roda; Lenis hidup di page detail yang memang di-scroll. -->
+    <script async src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+    <script async src="https://cdn.jsdelivr.net/npm/motion@10.18.0/dist/motion.min.js"></script>
     <script>
       var lang = "id";
       var STR = {
@@ -1468,21 +1554,50 @@
         var k = 1.35;
         return 1 + (k + 1) * Math.pow(t - 1, 3) + k * Math.pow(t - 1, 2);
       }
+      /* Settle card digerakkan GSAP bila tersedia, kalau tidak
+         animasi manual yang sama persis. cardTarget selalu tujuan
+         terakhir, jadi klik dan tombol panah yang beruntun tetap
+         nyambung walau card masih meluncur. */
+      var cardTarget = 0;
+      var cardTween = null;
+      var cardProxy = { pos: 0 };
+      function stopCardMotion() {
+        cardAnim = null;
+        if (cardTween) {
+          cardTween.kill();
+          cardTween = null;
+        }
+      }
       function animateCard(to) {
-        if (reduced.matches || Math.abs(to - cardPos) < 0.001) {
+        cardTarget = to;
+        if (reduced.matches) {
+          stopCardMotion();
           cardPos = to;
+          return;
+        }
+        if (window.gsap) {
           cardAnim = null;
+          if (cardTween) cardTween.kill();
+          cardProxy.pos = cardPos;
+          cardTween = window.gsap.to(cardProxy, {
+            pos: to,
+            duration: 0.56,
+            ease: "back.out(1.35)",
+            onUpdate: function () { cardPos = cardProxy.pos; },
+            onComplete: function () {
+              cardPos = to;
+              cardTween = null;
+            }
+          });
           return;
         }
         cardAnim = { from: cardPos, to: to, start: performance.now(), dur: 560 };
       }
       function goCard(i) {
-        var base = cardAnim ? cardAnim.to : cardPos;
-        animateCard(base + wrapCardDelta(i - base));
+        animateCard(cardTarget + wrapCardDelta(i - cardTarget));
       }
       function stepCard(dir) {
-        var base = cardAnim ? cardAnim.to : Math.round(cardPos);
-        animateCard(base + dir);
+        animateCard(Math.round(cardTarget) + dir);
       }
 
       var cardDotBtns = projCards.map(function (card, i) {
@@ -1535,7 +1650,8 @@
           if (Math.max(Math.abs(dx), Math.abs(dy)) <= 9) return;
           cardAxis = Math.abs(dx) > Math.abs(dy) ? "x" : "y";
           if (cardAxis === "x") {
-            cardAnim = null;
+            stopCardMotion();
+            cardTarget = cardPos;
             cardStartX = e.clientX;
             cardLockPos = cardPos;
             lastCardX = e.clientX;
@@ -1574,103 +1690,110 @@
       window.addEventListener("pointerup", endCardDrag);
       window.addEventListener("pointercancel", endCardDrag);
 
-      var cardGhostBox = document.getElementById("cardGhostBox");
-      var cardGhostName = document.getElementById("cardGhostName");
-      var cardGhostRule = document.getElementById("cardGhostRule");
-      var ghostSlots = Array.prototype.slice.call(
-        document.querySelectorAll(".ghost-slot"));
-      var orbitSats = Array.prototype.slice.call(
-        document.querySelectorAll(".orbit-sat"));
-      var ghostIdx = 0;
+      var bgLayers = Array.prototype.slice.call(
+        document.querySelectorAll(".proj-bg"));
+      var centerIdx = 0;
 
-      /* Nomor berganti dengan efek remas: digit lama terdesak ke atas
-         sambil memipih lalu melesat keluar, digit baru naik dari bawah
-         memanjang, mendarat teremas melebar, memantul, lalu menetap.
-         Digit kedua menyusul digit pertama, nama dan garisnya ikut. */
-      function swapGhost(idx, force) {
-        if (!force && idx === ghostIdx) return;
-        ghostIdx = idx;
-        var digits = "0" + (idx + 1);
-        cardGhostName.textContent =
-          projCards[idx].querySelector("h3").textContent;
-        if (reduced.matches || !cardGhostName.animate) {
-          ghostSlots.forEach(function (slot, k) {
-            slot.innerHTML = "";
-            var d = document.createElement("span");
-            d.className = "ghost-digit";
-            d.setAttribute("data-d", digits[k]);
-            d.textContent = digits[k];
-            slot.appendChild(d);
-          });
+      /* Panel background project yang baru ke tengah masuk berurutan
+         dari arah putaran, digerakkan GSAP, fallback WAAPI. */
+      function bgEntrance(idx, dir) {
+        if (reduced.matches) return;
+        var layer = bgLayers[idx];
+        if (!layer) return;
+        var panels = layer.querySelectorAll(".bg-panel");
+        if (window.gsap) {
+          window.gsap.fromTo(panels,
+            { x: (dir || 1) * -20, y: 24, opacity: 0.2 },
+            { x: 0, y: 0, opacity: 1, duration: 0.72, stagger: 0.07,
+              ease: "power3.out", overwrite: "auto",
+              clearProps: "transform,opacity" });
           return;
         }
-        ghostSlots.forEach(function (slot, k) {
-          var olds = Array.prototype.slice.call(slot.children);
-          olds.forEach(function (el, j) {
-            if (j < olds.length - 1) el.remove();
-          });
-          var old = slot.lastElementChild;
-          var neu = document.createElement("span");
-          neu.className = "ghost-digit";
-          neu.setAttribute("data-d", digits[k]);
-          neu.textContent = digits[k];
-          slot.appendChild(neu);
-          if (old) {
-            var out = old.animate(
-              [
-                { transform: "translateY(0) scale(1, 1)", opacity: 1,
-                  easing: "cubic-bezier(0.55, 0, 0.85, 0.36)" },
-                { transform: "translateY(-16%) scale(1.18, 0.72)", opacity: 1, offset: 0.32,
-                  easing: "cubic-bezier(0.55, 0, 0.85, 0.36)" },
-                { transform: "translateY(-118%) scale(0.88, 1.32)", opacity: 0 }
-              ],
-              { duration: 500, delay: k * 80, fill: "forwards" }
-            );
-            out.onfinish = function () { old.remove(); };
-          }
-          neu.animate(
+        panels.forEach(function (panel, k) {
+          if (!panel.animate) return;
+          panel.animate(
             [
-              { transform: "translateY(114%) scale(0.8, 1.38)", opacity: 0,
-                easing: "cubic-bezier(0.22, 1, 0.36, 1)" },
-              { transform: "translateY(0) scale(1.24, 0.66)", opacity: 1, offset: 0.42,
-                easing: "cubic-bezier(0.34, 1.56, 0.64, 1)" },
-              { transform: "translateY(-7%) scale(0.93, 1.14)", opacity: 1, offset: 0.62,
-                easing: "ease-out" },
-              { transform: "translateY(0) scale(1.07, 0.93)", opacity: 1, offset: 0.8,
-                easing: "ease-out" },
-              { transform: "translateY(0) scale(1, 1)", opacity: 1 }
+              { transform: "translate(" + ((dir || 1) * -20) + "px, 24px)", opacity: 0.2 },
+              { transform: "translate(0, 0)", opacity: 1 }
             ],
-            { duration: 780, delay: 80 + k * 100, fill: "backwards" }
+            { duration: 660, delay: k * 70,
+              easing: "cubic-bezier(0.22, 1, 0.36, 1)", fill: "backwards" }
           );
         });
-        cardGhostRule.animate(
-          [
-            { transform: "scaleX(0)" },
-            { transform: "scaleX(1.3)", offset: 0.55 },
-            { transform: "scaleX(1)" }
-          ],
-          { duration: 580, delay: 200, easing: "cubic-bezier(0.34, 1.4, 0.64, 1)", fill: "backwards" }
-        );
-        cardGhostName.animate(
-          [
-            { transform: "translateY(16px) scaleY(0.55)", opacity: 0, letterSpacing: "0.42em" },
-            { transform: "translateY(0) scaleY(1)", opacity: 1, letterSpacing: "0.22em" }
-          ],
-          { duration: 640, delay: 240, easing: "cubic-bezier(0.34, 1.4, 0.64, 1)", fill: "backwards" }
-        );
-        /* Dot aktif ikut teremas lalu memantul saat nomor mendarat. */
+      }
+
+      /* Dot aktif teremas lalu memantul saat card mendarat, dan
+         tombol Detail mem-pop. Motion bila tersedia, WAAPI kalau
+         tidak. Animasi dibatalkan setelah selesai supaya gaya CSS
+         card yang mengambil alih lagi. */
+      function squashDot(idx) {
+        if (reduced.matches) return;
         var shape = cardDotBtns[idx] && cardDotBtns[idx].firstElementChild;
-        if (shape && shape.animate) {
-          shape.animate(
+        if (!shape) return;
+        var frames = [
+          "scale(1, 1)", "scale(1.06, 0.38)",
+          "scale(0.98, 1.6)", "scale(1, 1)"
+        ];
+        if (window.Motion && window.Motion.animate) {
+          try {
+            var controls = window.Motion.animate(shape,
+              { transform: frames },
+              { duration: 0.54, delay: 0.18, easing: "ease-out" });
+            if (controls && controls.finished) {
+              controls.finished.then(function () {
+                if (controls.cancel) controls.cancel();
+              }).catch(function () {});
+            }
+            return;
+          } catch (err) { /* lanjut ke WAAPI */ }
+        }
+        if (shape.animate) {
+          var anim = shape.animate(
             [
-              { transform: "scale(1, 1)" },
-              { transform: "scale(1.06, 0.38)", offset: 0.35 },
-              { transform: "scale(0.98, 1.6)", offset: 0.65 },
-              { transform: "scale(1, 1)" }
+              { transform: frames[0] },
+              { transform: frames[1], offset: 0.35 },
+              { transform: frames[2], offset: 0.65 },
+              { transform: frames[3] }
             ],
             { duration: 540, delay: 180, easing: "ease-out" }
           );
+          anim.onfinish = function () { anim.cancel(); };
         }
+      }
+      function popCardOpen(idx) {
+        if (reduced.matches) return;
+        var open = projCards[idx] && projCards[idx].querySelector(".card-open");
+        if (!open) return;
+        var frames = ["scale(0.88)", "scale(1.07)", "scale(1)"];
+        if (window.Motion && window.Motion.animate) {
+          try {
+            var controls = window.Motion.animate(open,
+              { transform: frames },
+              { duration: 0.5, delay: 0.12, easing: "ease-out" });
+            if (controls && controls.finished) {
+              controls.finished.then(function () {
+                if (controls.cancel) controls.cancel();
+              }).catch(function () {});
+            }
+            return;
+          } catch (err) { /* lanjut ke WAAPI */ }
+        }
+        if (open.animate) {
+          var anim = open.animate(
+            [
+              { transform: frames[0] },
+              { transform: frames[1], offset: 0.55 },
+              { transform: frames[2] }
+            ],
+            { duration: 500, delay: 120, easing: "ease-out" }
+          );
+          anim.onfinish = function () { anim.cancel(); };
+        }
+      }
+      function onCenterCard(idx, dir) {
+        squashDot(idx);
+        popCardOpen(idx);
+        bgEntrance(idx, dir);
       }
 
       function renderCards(now) {
@@ -1684,21 +1807,26 @@
         }
         var stageW = cardStage.clientWidth;
         if (!stageW) return;
-        var offset = Math.min(stageW * 0.345, 238);
+        var offset = Math.min(stageW * 0.36, 240);
         projCards.forEach(function (card, i) {
           var d = wrapCardDelta(i - cardPos);
           var ad = Math.min(Math.abs(d), 1);
+          /* Semua card persis sama lebar dan tinggi, tanpa scale dan
+             tanpa rotateY yang menyempitkan. Kedalaman hanya dari
+             geser, miring tipis, turun sedikit, dan redup. */
           card.style.transform =
             "translate(-50%, -50%) translate(" + (d * offset).toFixed(1) + "px, " +
-            (ad * 12).toFixed(1) + "px) rotate(" + (d * 3.5).toFixed(2) + "deg)" +
-            " rotateY(" + (d * -16).toFixed(2) + "deg)" +
-            " scale(" + (1 - ad * 0.14).toFixed(3) + ")";
-          card.style.opacity = (1 - ad * 0.55).toFixed(3);
+            (ad * 10).toFixed(1) + "px) rotate(" + (d * 2.2).toFixed(2) + "deg)";
+          card.style.opacity = (1 - ad * 0.52).toFixed(3);
           card.style.zIndex = String(10 - Math.round(ad * 10));
           card.classList.toggle("is-center", Math.abs(d) < 0.5);
         });
         var nearestCard = ((Math.round(cardPos) % CARD_TOTAL) + CARD_TOTAL) % CARD_TOTAL;
-        if (nearestCard !== ghostIdx) swapGhost(nearestCard);
+        if (nearestCard !== centerIdx) {
+          var dir = wrapCardDelta(nearestCard - centerIdx) >= 0 ? 1 : -1;
+          centerIdx = nearestCard;
+          onCenterCard(centerIdx, dir);
+        }
         /* Dots mengalir mengikuti putaran: lebar dan terang tiap dot
            sebanding kedekatan card-nya ke tengah, jadi pill putihnya
            berpindah halus dan ikut memantul dari spring card. */
@@ -1713,27 +1841,19 @@
           if (i === nearestCard) btn.setAttribute("aria-current", "true");
           else btn.removeAttribute("aria-current");
         });
-        /* Nomornya sendiri hanya bergeser tipis melawan arah card,
-           pergantian digitnya yang jadi pertunjukan. Satelit orbit
-           mengelilingi elips, yang aktif mendarat di puncak. */
-        var ghostD = wrapCardDelta(nearestCard - cardPos);
-        cardGhostBox.style.opacity =
-          (1 - Math.min(Math.abs(ghostD) * 0.35, 0.25)).toFixed(3);
-        cardGhostBox.style.transform =
-          "translate(-50%, -50%) translateX(" + (ghostD * -16).toFixed(1) + "px)" +
-          " scale(" + (1 - Math.min(Math.abs(ghostD), 1) * 0.03).toFixed(3) + ")";
-        orbitSats.forEach(function (sat, i) {
+        /* Background mengikuti cardPos secara kontinu, jadi saat
+           card digeser tangan pun kolasenya crossfade dan parallax
+           melawan arah card, terasa lebih dalam dari card-nya. */
+        bgLayers.forEach(function (layer, i) {
           var d = wrapCardDelta(i - cardPos);
-          var theta = (-90 + d * 120) * Math.PI / 180;
-          var close = Math.max(0, 1 - Math.abs(d));
-          sat.style.left = (50 + 45.3 * Math.cos(theta)).toFixed(2) + "%";
-          sat.style.top = (50 + 35.8 * Math.sin(theta)).toFixed(2) + "%";
-          sat.style.transform = "translate(-50%, -50%) scale(" +
-            (0.55 + 0.78 * Math.pow(close, 1.2)).toFixed(3) + ")";
-          sat.style.opacity = (0.26 + 0.74 * close).toFixed(3);
-          sat.style.boxShadow = "0 0 0 " + (5 * close).toFixed(1) +
-            "px rgba(255, 255, 255, " + (0.1 * close).toFixed(3) +
-            "), 0 2px 10px rgba(0, 0, 0, 0.5)";
+          var ad = Math.abs(d);
+          var o = Math.max(0, 1 - ad);
+          o = o * o * (3 - 2 * o);
+          layer.style.opacity = o.toFixed(3);
+          layer.style.visibility = o < 0.01 ? "hidden" : "visible";
+          layer.style.transform =
+            "translate3d(" + (d * -40).toFixed(1) + "px, 0, 0)" +
+            " scale(" + (1 + Math.min(ad, 1) * 0.045).toFixed(3) + ")";
         });
       }
 
@@ -1845,7 +1965,7 @@
       var lastT = performance.now();
       var prevP = p;
       var a11yIdx = startIdx;
-      var ghostPage = -1;
+      var projPage = -1;
 
       function frame(now) {
         var dt = Math.min(now - lastT, 50);
@@ -1861,12 +1981,12 @@
         }
 
         var nearest = nearestIdx(p);
-        if (nearest !== ghostPage) {
-          ghostPage = nearest;
+        if (nearest !== projPage) {
+          projPage = nearest;
           if (nearest === 2) {
             window.setTimeout(function () {
-              if (nearestIdx(p) === 2) swapGhost(ghostIdx, true);
-            }, 340);
+              if (nearestIdx(p) === 2) bgEntrance(centerIdx, 1);
+            }, 320);
           }
         }
         if (nearest !== a11yIdx) {
