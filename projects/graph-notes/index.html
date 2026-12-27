@@ -34,14 +34,26 @@ section p,section li{color:#a9adb6;font-size:17px;line-height:1.75}
 .next small{color:#9aa0a9;letter-spacing:.16em;text-transform:uppercase}
 .next h2{font-size:38px;margin:10px 0 0}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.reveal{opacity:1;transform:none}}
+
+.loopgate{max-width:720px;margin:0 auto;padding:6dvh 24px 14dvh;text-align:center}
+.ring{width:92px;height:92px;margin:0 auto 20px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(#eceef0 var(--p,0%),rgba(255,255,255,.12) 0);transition:transform .3s ease}
+.ring i{width:76px;height:76px;border-radius:50%;background:#141518;display:grid;place-items:center;font-style:normal;font-size:26px}
+.loopgate p{color:#a9adb6;line-height:1.6}
+body.leaving{transition:opacity .55s ease,transform .55s ease;opacity:0;transform:scale(.96)}
 </style></head><body>
 <div class="top"><a href="../../">Zev Mercer</a><a class="pill" href="../../#projects">Projects</a></div>
 <header class="hero"><div class="orbit"></div><p class="kicker">Dikembangkan</p><h1>Graph Notes</h1><p class="lead">Catatan visual berbasis graph, full offline.</p>
 <div class="scrollhint"><span></span>Scroll ke bawah</div></header>
 <section class="reveal"><h2>Catatan yang saling terhubung</h2><p>Graph Notes mengorganisasi informasi sebagai graph, jadi hubungan antar catatan terlihat, bukan tersembunyi di daftar panjang. Semuanya berjalan full offline.</p><div class="tiles"><div class="tile reveal"><b>Visual</b><span>Hubungan antar catatan terlihat jelas.</span></div><div class="tile reveal"><b>Offline</b><span>Tanpa internet, tanpa akun.</span></div></div></section>
 <section class="reveal"><h2>Status</h2><p>Dikembangkan. Detail dan screenshot mengikuti kondisi pengembangan sebenarnya, ditambah bertahap.</p></section>
-<a class="next reveal" href="../play-forge/"><div><small>Project berikutnya</small><h2>Play Forge</h2></div></a>
+<div class="loopgate reveal"><div class="ring"><i>&#8635;</i></div><h2>Loop</h2><p>Terus scroll sedikit lagi, kamu otomatis kembali ke card project.</p></div>
 <script>
 var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting)e.target.classList.add('in')})},{threshold:.18});
 document.querySelectorAll('.reveal').forEach(function(el){io.observe(el)});
+
+var gate=document.querySelector('.loopgate'),ring=document.querySelector('.ring'),timer=null,start=null;
+function cancelLoop(){if(timer)cancelAnimationFrame(timer);timer=null;start=null;ring.style.setProperty('--p','0%');gate.querySelector('p').textContent='Terus scroll sedikit lagi, kamu otomatis kembali ke card project.'}
+function tick(t){if(!start)start=t;var p=Math.min(1,(t-start)/1600);ring.style.setProperty('--p',(p*100)+'%');gate.querySelector('p').textContent='Kembali ke card project...';if(p>=1){document.body.classList.add('leaving');setTimeout(function(){location.href='../../#projects'},560);return}timer=requestAnimationFrame(tick)}
+new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting&&e.intersectionRatio>.65){if(!timer)timer=requestAnimationFrame(tick)}else cancelLoop()})},{threshold:[0,.65,1]}).observe(gate);
+addEventListener('wheel',function(e){if(e.deltaY<0)cancelLoop()},{passive:true});
 </script></body></html>
